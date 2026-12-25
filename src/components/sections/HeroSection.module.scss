@@ -1,0 +1,387 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: clamp(6.75rem, 12vh, 9rem);
+  padding-bottom: clamp(3.5rem, 7vh, 5.5rem);
+
+  @include respond(md) {
+    min-height: auto;
+    justify-content: flex-start;
+    padding-top: 6.5rem;
+  }
+}
+
+.inner {
+  @include container;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.85rem, 3.6vw, 3.25rem);
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.statusBadge {
+  @include glass-panel(14px);
+  @include mono-tag;
+  font-size: 0.68rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.52rem 1rem;
+  border-radius: $radius-pill;
+  color: $text-primary;
+  border-color: rgba(16, 185, 129, 0.35);
+  max-width: 100%;
+
+  @include respond(sm) {
+    font-size: 0.58rem;
+    padding: 0.48rem 0.78rem;
+    gap: 0.4rem;
+    letter-spacing: 0.06em;
+  }
+}
+
+.bracket {
+  color: $accent-cyan;
+  font-weight: 700;
+}
+
+.statusText {
+  line-height: 1.3;
+}
+
+.pulseRing {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: rgba(16, 185, 129, 0.45);
+    animation: pulseWave 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+  }
+}
+
+.pulseDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $accent-emerald;
+  box-shadow: 0 0 10px $accent-emerald;
+}
+
+@keyframes pulseWave {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.9;
+  }
+  75%,
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.coordTag {
+  @include mono-tag;
+  font-size: 0.66rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: $text-muted;
+  padding: 0.48rem 0.9rem;
+  border-radius: $radius-pill;
+  border: 1px solid $border-subtle;
+  background: rgba(13, 14, 18, 0.55);
+
+  @include respond(sm) {
+    font-size: 0.58rem;
+    letter-spacing: 0.06em;
+  }
+}
+
+.headlineWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.roleEyebrow {
+  @include mono-tag;
+  font-size: 0.72rem;
+  color: $accent-cyan;
+
+  @include respond(sm) {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+}
+
+.headline {
+  @include display-heading;
+  font-size: clamp(2.05rem, 6.8vw, 6.45rem);
+  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  gap: 0.05em;
+
+  @include respond(sm) {
+    font-size: clamp(1.78rem, 8.2vw, 2.35rem);
+  }
+}
+
+.lineMask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.lineInner {
+  display: block;
+  will-change: transform, opacity;
+}
+
+.accentLine {
+  background: linear-gradient(
+    105deg,
+    $text-primary 15%,
+    $accent-cyan 52%,
+    $accent-indigo 92%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bottomGrid {
+  display: grid;
+  grid-template-columns: 1.18fr 0.92fr;
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+  align-items: end;
+
+  @include respond(lg) {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+}
+
+.narrative {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.subtitle {
+  font-size: clamp(1rem, 1.45vw, 1.22rem);
+  line-height: 1.6;
+  color: $text-muted;
+  max-width: 58ch;
+}
+
+.highlight {
+  color: $text-primary;
+  font-weight: 500;
+}
+
+.ctaGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.primaryCta {
+  @include mono-tag;
+  font-size: 0.76rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.95rem 1.55rem;
+  border-radius: $radius-pill;
+  background: linear-gradient(135deg, $accent-indigo 0%, #7a5af8 100%);
+  color: $text-primary;
+  box-shadow:
+    0 14px 36px -10px rgba(94, 67, 243, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition:
+    box-shadow 0.3s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover {
+    box-shadow:
+      0 18px 44px -8px rgba(0, 229, 255, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+}
+
+.secondaryCta {
+  @include glass-panel(16px);
+  @include mono-tag;
+  font-size: 0.76rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.95rem 1.5rem;
+  border-radius: $radius-pill;
+  color: $text-primary;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover {
+    border-color: $border-cyan;
+    background: rgba(0, 229, 255, 0.08);
+  }
+}
+
+.telemetryCard {
+  @include glass-panel(18px);
+  border-radius: $radius-md;
+  padding: 1.2rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.telemetryHeader {
+  @include mono-tag;
+  font-size: 0.66rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: $text-muted;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid $border-subtle;
+}
+
+.liveTag {
+  color: $accent-emerald;
+  padding: 0.18rem 0.55rem;
+  border-radius: $radius-pill;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  white-space: nowrap;
+}
+
+.contactActions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.copyRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: $radius-sm;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid $border-subtle;
+  text-align: left;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+
+  &:hover {
+    border-color: $border-cyan;
+    background: rgba(0, 229, 255, 0.07);
+  }
+}
+
+.copyIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: rgba(94, 67, 243, 0.18);
+  color: $accent-cyan;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.copyMeta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.copyGlyph {
+  color: $text-muted;
+  flex-shrink: 0;
+}
+
+.metricsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid $border-subtle;
+}
+
+.metricCell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.metricLabel {
+  @include mono-tag;
+  font-size: 0.58rem;
+  color: $text-dim;
+}
+
+.metricValue {
+  font-family: $font-mono;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: $text-primary;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scrollCue {
+  @include container;
+  margin-top: clamp(2rem, 4vh, 3.5rem);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.scrollLine {
+  width: 48px;
+  height: 1px;
+  background: linear-gradient(90deg, $accent-cyan, transparent);
+}
+
+.scrollText {
+  @include mono-tag;
+  font-size: 0.64rem;
+  color: $text-muted;
+}

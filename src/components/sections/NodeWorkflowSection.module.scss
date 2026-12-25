@@ -1,0 +1,366 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.section {
+  position: relative;
+  padding-block: $section-pad-y;
+}
+
+.container {
+  @include container;
+  display: flex;
+  flex-direction: column;
+  gap: 2.75rem;
+}
+
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.kicker {
+  @include mono-tag;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: $accent-cyan;
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem 3rem;
+}
+
+.heading {
+  @include display-heading;
+  font-size: clamp(2.1rem, 4.5vw, 3.85rem);
+  line-height: 1.04;
+
+  span {
+    color: $text-muted;
+  }
+}
+
+.lead {
+  color: $text-muted;
+  max-width: 46ch;
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+.board {
+  @include glass-panel(20px);
+  border-radius: $radius-lg;
+  overflow: hidden;
+  border: 1px solid $border-subtle;
+}
+
+.boardTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.85rem 1.35rem;
+  background: rgba(5, 5, 7, 0.72);
+  border-bottom: 1px solid $border-subtle;
+}
+
+.boardDots {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+
+  span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  span:first-child {
+    background: rgba(255, 95, 86, 0.7);
+  }
+  span:nth-child(2) {
+    background: rgba(255, 189, 46, 0.7);
+  }
+  span:nth-child(3) {
+    background: rgba(39, 201, 63, 0.7);
+  }
+}
+
+.boardFile {
+  @include mono-tag;
+  font-size: 0.66rem;
+  color: $text-muted;
+}
+
+.boardStatus {
+  @include mono-tag;
+  font-size: 0.64rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: $accent-emerald;
+}
+
+.canvasArea {
+  position: relative;
+  min-height: 540px;
+  padding: 2.25rem 1.75rem;
+  background-color: rgba(5, 5, 7, 0.75);
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.13) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+
+  @include respond(lg) {
+    min-height: auto;
+    padding: 1.25rem;
+  }
+}
+
+.edgeSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+
+  @include respond(lg) {
+    display: none;
+  }
+}
+
+.edgeBase {
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 2;
+}
+
+.edgePulse {
+  stroke-width: 2.5;
+  stroke-dasharray: 8 10;
+  opacity: 0.55;
+  animation: flowDash 1.4s linear infinite;
+  transition: opacity 0.35s ease, stroke-width 0.35s ease;
+}
+
+.edgeActive {
+  opacity: 1;
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.65));
+}
+
+@keyframes flowDash {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.nodesGrid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: 225px 225px;
+  gap: 1.35rem;
+  align-items: center;
+
+  @include respond(lg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  @include respond(sm) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nodeCard {
+  @include glass-panel(18px);
+  border-radius: $radius-md;
+  padding: 1.15rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+  outline: none;
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-4px);
+    border-color: $border-bright;
+  }
+}
+
+.nodeOne {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.nodeTwo {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.nodeThree {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.nodeFour {
+  grid-column: 4;
+  grid-row: 2;
+}
+
+@include respond(lg) {
+  .nodeOne,
+  .nodeTwo,
+  .nodeThree,
+  .nodeFour {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+.nodeActive {
+  border-color: rgba(0, 229, 255, 0.55);
+  box-shadow:
+    0 24px 60px -15px rgba(94, 67, 243, 0.45),
+    0 0 0 1px rgba(0, 229, 255, 0.25);
+  transform: translateY(-4px);
+}
+
+.nodeHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.nodeStep {
+  @include mono-tag;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: $text-primary;
+  letter-spacing: 0.08em;
+}
+
+.nodeIcon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid $border-subtle;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.nodeSubtitle {
+  font-family: $font-display;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: $accent-cyan;
+}
+
+.nodeDesc {
+  font-size: 0.83rem;
+  line-height: 1.48;
+  color: $text-muted;
+}
+
+.nodeFooter {
+  margin-top: 0.25rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid $border-subtle;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.portsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.metricRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.portTag {
+  @include mono-tag;
+  font-size: 0.58rem;
+  color: $text-dim;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.portDotIn,
+.portDotOut {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.portDotIn {
+  background: $text-dim;
+}
+
+.metricTag {
+  @include mono-tag;
+  font-size: 0.62rem;
+  color: $accent-emerald;
+  white-space: nowrap;
+}
+
+.inspectorBar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 0.95rem 1.35rem;
+  background: rgba(5, 5, 7, 0.85);
+  border-top: 1px solid $border-subtle;
+
+  @include respond(md) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.inspectorCell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.inspectorKey {
+  @include mono-tag;
+  font-size: 0.58rem;
+  color: $text-dim;
+}
+
+.inspectorVal {
+  font-family: $font-mono;
+  font-size: 0.72rem;
+  color: $text-primary;
+}
