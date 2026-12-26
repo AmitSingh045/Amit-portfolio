@@ -18,8 +18,15 @@
     transition: opacity 900ms $ease;
   }
 
+  // Dark until the opening, or until it is clear that none is coming.
+  :global(html[data-opening="wait"]) & > svg {
+    opacity: 0;
+    animation: appear 900ms $ease 3s forwards;
+  }
+
   :global(html[data-canvas="ready"]) & > svg {
     opacity: 0;
+    animation: none;
   }
 
   // Keeps the threads quiet behind the words.
@@ -76,8 +83,6 @@
 .content {
   @include container;
   position: relative;
-  // Above the night that the next chapter lays over the scene.
-  z-index: 1;
   padding-block: calc(#{$nav-height} + 1rem) 3rem;
 }
 
@@ -109,13 +114,27 @@
 
   // Before the threads have pulled tight. The animation fills the letters on
   // its own if the scene is late.
+  :global(html[data-name="weaving"]) & {
+    color: rgba($silk, 0.1);
+  }
+
   :global(html[data-name="wait"]) & {
     color: rgba($silk, 0.1);
     animation: fill 700ms $ease 1.8s forwards;
   }
 
+  :global(html[data-name="wait"][data-opening="wait"]) & {
+    animation-delay: 2.8s;
+  }
+
   :global(html[data-name="woven"]) & {
     transition: color 600ms $ease;
+  }
+}
+
+@keyframes appear {
+  to {
+    opacity: 1;
   }
 }
 

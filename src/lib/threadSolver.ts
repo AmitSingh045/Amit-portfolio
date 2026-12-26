@@ -7,8 +7,7 @@
  * held only by the length of the thread between them.
  */
 
-const STEP = 1 / 120;
-const MAX_STEPS = 5;
+const LONGEST_FRAME = 1 / 24;
 /** Tension along a taut thread. Sets the pitch and the speed of a ripple. */
 const TENSION = 520;
 /** Pull back to the resting shape. */
@@ -48,7 +47,9 @@ export class ThreadSolver {
   constructor(
     points: readonly { at: Vec3; pinned: boolean; slack: boolean }[],
     links: readonly (readonly [number, number])[],
-    private readonly gravity: Vec3
+    private readonly gravity: Vec3,
+    /** Seconds per step. Stable up to 1/60. */
+    private readonly pace = 1 / 120
   ) {
     this.count = points.length;
     this.data = new Float32Array(this.count * 4);
@@ -75,30 +76,30 @@ export class ThreadSolver {
 
   /** Gives the points around a place a sudden speed. */
   pluck(x: number, y: number, radius: number, speed: number, vx = 0, vy = 0) {
-    const { data, previous, free } = this;
+    const { data, previous, free, pace } = this;
     for (let i = 0; i < this.count; i++) {
       if (!free[i]) continue;
       const dx = data[i * 4] - x;
       const dy = data[i * 4 + 1] - y;
       const fall = Math.exp(-(dx * dx + dy * dy) / (radius * radius));
       if (fall < 0.01) continue;
-      previous[i * 3] -= vx * fall * STEP;
-      previous[i * 3 + 1] -= vy * fall * STEP;
-      previous[i * 3 + 2] -= speed * fall * STEP;
+      previous[i * 3] -= vx * fall * pace;
+      previous[i * 3 + 1] -= vy * fall * pace;
+      previous[i * 3 + 2] -= speed * fall * pace;
     }
   }
 
   update(delta: number, push: Push) {
-    this.left = Math.min(this.left + delta, STEP * MAX_STEPS);
-    while (this.left >= STEP) {
-      this.left -= STEP;
-      this.time += STEP;
+    this.left = Math.min(this.left + delta, LONGEST_FRAME);
+    while (this.left >= this.pace) {
+      this.left -= this.pace;
+      this.time += this.pace;
       this.step(push);
     }
   }
 
   private step({ x, y, vx, vy, radius, strength }: Push) {
-    const { data, previous, home, force, free, slack, taut, ropes, lengths, gravity, time } = this;
+    const { data, previous, home, force, free, slack, taut, ropes, lengths, gravity, time, pace } = this;
     force.fill(0);
 
     for (let l = 0; l < taut.length; l += 2) {
@@ -120,9 +121,9 @@ export class ThreadSolver {
     }
 
     const reach = radius * radius;
-    const keep = 1 - DAMPING * STEP;
-    const keepSlack = 1 - SLACK_DAMPING * STEP;
-    const drain = 1 - 3.2 * STEP;
+    const keep = 1 - DAMPING * pace;
+    const keepSlack = 1 - SLACK_DAMPING * pace;
+    const drain = 1 - 3.2 * pace;
 
     for (let i = 0; i < this.count; i++) {
       if (!free[i]) continue;
@@ -164,9 +165,9 @@ export class ThreadSolver {
         data[d + 3] *= drain;
       }
 
-      data[d] = px + (px - previous[p]) * hold + fx * STEP * STEP;
-      data[d + 1] = py + (py - previous[p + 1]) * hold + fy * STEP * STEP;
-      data[d + 2] = pz + (pz - previous[p + 2]) * hold + fz * STEP * STEP;
+      data[d] = px + (px - previous[p]) * hold + fx * pace * pace;
+      data[d + 1] = py + (py - previous[p + 1]) * hold + fy * pace * pace;
+      data[d + 2] = pz + (pz - previous[p + 2]) * hold + fz * pace * pace;
       previous[p] = px;
       previous[p + 1] = py;
       previous[p + 2] = pz;

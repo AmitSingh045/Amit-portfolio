@@ -1,4 +1,4 @@
-import { Vector2 } from "three";
+import { Vector2, Vector4 } from "three";
 import * as palette from "@/lib/palette";
 
 /**
@@ -13,6 +13,10 @@ export const shared = {
   uResolution: { value: new Vector2(1, 1) },
   /** Device pixels per CSS pixel. */
   uPixel: { value: 1 },
+  /** The spider's light: a place in view space, and its strength. */
+  uSpider: { value: new Vector4(0, 0, -10, 0) },
+  /** The ring of its sense: origin and radius in CSS pixels, and strength. */
+  uPulse: { value: new Vector4(0, 0, 0, 0) },
   uNight: { value: palette.night },
   uSteel: { value: palette.steel },
   uLine: { value: palette.line },

@@ -16,10 +16,13 @@ const DROP = 11;
 export default function CameraRig() {
   const lean = useRef({ x: 0, y: 0 });
 
-  useFrame(({ camera, gl, clock }, delta) => {
-    const { pointer, hero } = stage;
-    lean.current.x = MathUtils.damp(lean.current.x, pointer.active ? pointer.x : 0, 2.2, Math.min(delta, 0.1));
-    lean.current.y = MathUtils.damp(lean.current.y, pointer.active ? pointer.y : 0, 2.2, Math.min(delta, 0.1));
+  useFrame(({ camera, gl, clock, size }, delta) => {
+    const { pointer, hero, view } = stage;
+    Object.assign(view, { width: size.width, height: size.height });
+    const x = pointer.active ? (pointer.x / view.width) * 2 - 1 : 0;
+    const y = pointer.active ? 1 - (pointer.y / view.height) * 2 : 0;
+    lean.current.x = MathUtils.damp(lean.current.x, x, 2.2, Math.min(delta, 0.1));
+    lean.current.y = MathUtils.damp(lean.current.y, y, 2.2, Math.min(delta, 0.1));
 
     // Scrolling lets the camera sink towards the city.
     camera.position.set(lean.current.x * 0.5, lean.current.y * 0.28 - hero * DROP, 10);

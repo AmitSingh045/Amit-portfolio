@@ -1,5 +1,13 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import PortraitArt from "@/components/art/PortraitArt";
 import { about, profile } from "@/data/profile";
 import styles from "./About.module.scss";
+import Facts from "./Facts";
+
+const { portrait } = about;
+/** The drawn plate stands in until the photo is in the folder. */
+const hasPhoto = existsSync(join(process.cwd(), "public", "images", portrait.file));
 
 export default function About() {
   return (
@@ -17,11 +25,14 @@ export default function About() {
           {profile.home}
         </p>
       </div>
-      <ul className={styles.facts}>
-        {about.facts.map((fact) => (
-          <li key={fact}>{fact}</li>
-        ))}
-      </ul>
+      <div className={styles.portrait} data-portrait={portrait.initials}>
+        {hasPhoto ? (
+          <img src={`/images/${portrait.file}`} alt={portrait.alt} width={800} height={1000} loading="lazy" />
+        ) : (
+          <PortraitArt initials={portrait.initials} />
+        )}
+      </div>
+      <Facts className={styles.facts} facts={about.facts} />
     </section>
   );
 }

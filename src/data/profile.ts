@@ -33,11 +33,14 @@ export const profile: Profile = {
 export const about = {
   title: "About me",
   text: "I'm a computer science student who likes the part of an app you never see. Right now I'm focused on Java backend development. I learned how the pieces fit by building full Django apps: APIs, databases, logins and tests.",
+  portrait: { file: "amit.webp", alt: "Portrait of Amit Kumar Singh", initials: "AKS" },
   facts: ["CGPA 8.6\u00a0/\u00a010", "Graduating 2028", "4 projects built"],
 } as const;
 
 export const copy = {
   skipLink: "Skip to content",
+  chapters: "Chapters",
+  spider: { rest: "Let the spider rest", wake: "Wake the spider" },
   menu: { open: "Menu", close: "Close" },
   hero: { primary: "See my projects", secondary: "Download CV" },
   projects: { title: "Four apps, built from the inside out", code: "View code" },
@@ -54,6 +57,15 @@ export const copy = {
     cv: "CV",
   },
 } as const;
+
+/** One knot on the progress thread for each. */
+export const chapters = [
+  { label: "Start", href: "#top" },
+  { label: "About", href: "#about" },
+  { label: "Projects", href: "#projects" },
+  { label: "Skills", href: "#skills" },
+  { label: "Contact", href: "#contact" },
+] as const;
 
 export const navLinks = [
   { label: "Projects", href: "#projects" },

@@ -1,4 +1,5 @@
 @use "../../styles/tokens" as *;
+@use "../../styles/mixins" as *;
 
 .footer {
   position: relative;
@@ -25,5 +26,18 @@
     font-size: 100px;
     font-stretch: 110%;
     font-weight: 600;
+  }
+}
+
+// Only where there is a living spider to put to rest.
+.rest {
+  @include link;
+  @include tap-target;
+  display: none;
+  margin-top: 1rem;
+  font-size: $text-14;
+
+  :global(html[data-canvas="ready"]) & {
+    display: inline-flex;
   }
 }

@@ -6,7 +6,11 @@
   --city: clamp(9rem, 22vw, 18rem);
   --horizon: calc(100% - var(--city) * 0.38);
 
-  position: relative;
+  // No layer of its own: the dawn goes behind the canvas, the words in front.
+  main > & {
+    z-index: auto;
+  }
+
   overflow: clip;
 }
 
@@ -33,6 +37,7 @@
   @include container;
   @include grid;
   position: relative;
+  z-index: $z-content;
   row-gap: 3rem;
   padding-bottom: clamp(14rem, 28vw, 24rem);
 }

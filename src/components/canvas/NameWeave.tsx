@@ -12,13 +12,15 @@ import {
 import { traceText, type Outline } from "@/lib/traceText";
 import fragment from "@/shaders/name.frag";
 import vertex from "@/shaders/name.vert";
+import { stage } from "@/lib/stage";
 import { shared } from "./uniforms";
 
-const DURATION = 2.3;
+const DURATION = 1.8;
 /** The real letters fill in once most threads have been pulled tight. */
-const FILL_AT = 0.7;
-/** When the heading fills on its own, in ms. Matches Hero.module.scss. */
-const FILL_DELAY = 1800;
+const FILL_AT = 0.62;
+/** However slow the start was, the name is there by now. In ms. */
+const LATEST = 3000;
+
 
 function weave(outlines: Outline[]) {
   const segments: number[] = [];
@@ -56,10 +58,13 @@ export default function NameWeave() {
       const name = document.getElementById("hero-title");
       // Too late, already filled, or already scrolled past: leave the name be.
       if (!live || !name || root.dataset.name !== "wait") return;
-      const filled = name.getAnimations().some((fill) => Number(fill.currentTime) > FILL_DELAY);
+      const filled = name
+        .getAnimations()
+        .some((fill) => Number(fill.currentTime) > (fill.effect?.getTiming().delay ?? 0));
       const found = !filled && window.scrollY < name.offsetHeight ? traceText(name) : null;
+      // From here the threads decide when the letters fill, not the clock.
+      root.dataset.name = found ? "weaving" : "woven";
       if (found) setOutlines(found);
-      else root.dataset.name = "woven";
     };
     start();
     return () => {
@@ -104,12 +109,15 @@ function Threads({ outlines, onDone }: { outlines: Outline[]; onDone: () => void
 
   useFrame(({ size }, delta) => {
     const { uWeave, uResolution, uScroll, uHub, uLoose } = material.uniforms;
-    uWeave.value = Math.min(1, uWeave.value + Math.min(delta, 0.05) / DURATION);
+    const { dataset } = document.documentElement;
+    if (dataset.name !== "woven" && (uWeave.value > FILL_AT || performance.now() > LATEST)) dataset.name = "woven";
+    // The threads arrive with the first light of the opening.
+    if (!stage.awake) return;
+    uWeave.value = Math.min(1, uWeave.value + (Math.min(delta, 0.05) * (stage.hurry ? 5 : 1)) / DURATION);
     uResolution.value.set(size.width, size.height);
     uScroll.value.set(window.scrollX, window.scrollY);
     uHub.value.set(size.width * 0.72, size.height * 0.36);
     uLoose.value = Math.min(46, size.width * 0.045);
-    if (uWeave.value > FILL_AT) document.documentElement.dataset.name = "woven";
     if (uWeave.value === 1) onDone();
   });
 

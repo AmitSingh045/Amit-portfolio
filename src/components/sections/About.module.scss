@@ -4,34 +4,64 @@
 .about {
   @include container;
   @include grid;
-  position: relative;
-  isolation: isolate;
   row-gap: 4rem;
   padding-bottom: $section;
-
-  // Night falls over the city before the first words arrive.
-  &::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    top: -14rem;
-    bottom: 0;
-    left: calc(50% - 50vw);
-    width: 100vw;
-    background: linear-gradient(transparent, rgba($night, 0.86) 14rem, $night 26rem);
-    pointer-events: none;
-  }
 }
 
 .words {
   @include hangs-from-thread;
 
   @include from(1024px) {
-    grid-column: 1 / -1;
+    grid-column: 1 / span 7;
+  }
+}
+
+// Held by two threads. The scene prints its own plate over this place.
+.portrait {
+  --cord: clamp(5rem, 16vw, 15rem);
+
+  position: relative;
+  width: min(72vw, 19rem);
+  aspect-ratio: 4 / 5;
+  margin: var(--cord) auto 0;
+
+  @include from(1024px) {
+    grid-column: 9 / span 4;
+    grid-row: 1 / span 2;
+    width: min(100%, 23rem);
+    margin-inline: auto 1.5rem;
   }
 
-  @include from(1200px) {
-    grid-column: 1 / span 7;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: calc(100% - 4px);
+    width: 1px;
+    height: var(--cord);
+    background: linear-gradient(transparent, $silk 70%);
+  }
+
+  &::before {
+    left: 8%;
+  }
+
+  &::after {
+    right: 8%;
+  }
+
+  > img,
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 500ms $ease;
+  }
+
+  &[data-printed] > img,
+  &[data-printed] > svg {
+    opacity: 0;
   }
 }
 
@@ -61,15 +91,11 @@
   @include from(768px) {
     flex-direction: row;
     align-items: flex-start;
-    justify-content: space-between;
+    gap: clamp(1.5rem, 4vw, 4rem);
   }
 
   @include from(1024px) {
-    grid-column: 1 / -1;
-  }
-
-  @include from(1200px) {
-    grid-column: 8 / span 5;
+    grid-column: 1 / span 7;
   }
 
   li {
@@ -89,6 +115,7 @@
       flex: 0 1 9.5rem;
       min-height: 6.5rem;
       margin-top: var(--drop);
+      transform-origin: 50% calc(var(--drop) * -1);
 
       &::before {
         content: "";
@@ -102,15 +129,15 @@
     }
 
     &:nth-child(1) {
-      --drop: 7rem;
+      --drop: 4rem;
     }
 
     &:nth-child(2) {
-      --drop: 17rem;
+      --drop: 9rem;
     }
 
     &:nth-child(3) {
-      --drop: 11.5rem;
+      --drop: 6rem;
     }
   }
 }

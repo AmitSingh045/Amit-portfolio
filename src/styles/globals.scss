@@ -106,7 +106,8 @@ input[type="date"]:focus-within {
   outline: none;
 }
 
-main {
+// Each chapter lies over the canvas, except the parts it puts behind it.
+main > section {
   position: relative;
   z-index: $z-content;
 }

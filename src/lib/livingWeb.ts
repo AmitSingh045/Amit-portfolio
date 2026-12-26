@@ -10,6 +10,8 @@ export interface LivingWebOptions extends WebOptions {
   loose: number;
   dew: number;
   gravity: Vec3;
+  /** Seconds per step of the solver. */
+  pace: number;
 }
 
 /** One drawn curve: its three points, and how it looks. */
@@ -140,5 +142,5 @@ export function createLivingWeb(options: LivingWebOptions): LivingWeb {
     phase: next(),
   }));
 
-  return { solver: new ThreadSolver(points, links, options.gravity), curves, roads, dew };
+  return { solver: new ThreadSolver(points, links, options.gravity, options.pace), curves, roads, dew };
 }

@@ -35,7 +35,9 @@ $nav-height: 4.5rem;
 $ease: cubic-bezier(0.22, 1, 0.36, 1);
 $ui: 200ms;
 
-$z-content: 1;
+// The canvas lies between the backgrounds and the words.
+$z-canvas: 1;
+$z-content: 2;
 $z-nav: 20;
 $z-menu: 30;
 $z-skip: 40;

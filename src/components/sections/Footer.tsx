@@ -1,4 +1,5 @@
 import { profile } from "@/data/profile";
+import RestToggle from "@/components/ui/RestToggle";
 import styles from "./Footer.module.scss";
 
 /** The name across the full width, sized by the SVG so it always fits. */
@@ -11,6 +12,7 @@ export default function Footer() {
         </text>
       </svg>
       <p className="visually-hidden">{profile.name}</p>
+      <RestToggle className={styles.rest} />
     </footer>
   );
 }

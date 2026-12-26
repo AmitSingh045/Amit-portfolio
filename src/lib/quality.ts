@@ -4,6 +4,8 @@ export type Tier = "high" | "medium" | "low";
 export interface Quality {
   pixelRatio: number;
   antialias: boolean;
+  /** Steps of the thread solver per second. */
+  steps: number;
   spokes: number;
   rings: number;
   strays: number;
@@ -16,9 +18,9 @@ export interface Quality {
 }
 
 export const qualities: Record<Tier, Quality> = {
-  high: { pixelRatio: 1.75, antialias: true, spokes: 19, rings: 13, strays: 12, loose: 7, dew: 80, packets: 6, rain: 620, buildings: 30 },
-  medium: { pixelRatio: 1.25, antialias: true, spokes: 19, rings: 13, strays: 8, loose: 5, dew: 45, packets: 5, rain: 320, buildings: 24 },
-  low: { pixelRatio: 1, antialias: false, spokes: 15, rings: 11, strays: 5, loose: 3, dew: 22, packets: 3, rain: 140, buildings: 24 },
+  high: { pixelRatio: 1.75, antialias: true, steps: 120, spokes: 19, rings: 13, strays: 12, loose: 7, dew: 80, packets: 6, rain: 620, buildings: 30 },
+  medium: { pixelRatio: 1.25, antialias: true, steps: 120, spokes: 19, rings: 13, strays: 8, loose: 5, dew: 45, packets: 5, rain: 320, buildings: 24 },
+  low: { pixelRatio: 1, antialias: false, steps: 60, spokes: 15, rings: 11, strays: 5, loose: 3, dew: 22, packets: 3, rain: 140, buildings: 24 },
 };
 
 export const lowerTier: Record<Tier, Tier | null> = { high: "medium", medium: "low", low: null };

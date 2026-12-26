@@ -79,6 +79,7 @@ const instanced = (values: number[], size: number) => new InstancedBufferAttribu
 function build(quality: Quality) {
   const web = createLivingWeb({
     seed: 21,
+    pace: 1 / quality.steps,
     spokes: quality.spokes,
     rings: quality.rings,
     strays: quality.strays,
@@ -177,7 +178,7 @@ export default function LivingWeb({ quality }: { quality: Quality }) {
   }, [parts, quality.packets]);
 
   useFrame(({ camera, size }, frameDelta) => {
-    if (!group.current) return;
+    if (!group.current || stage.hero >= 1) return;
     const delta = Math.min(frameDelta, 0.05);
     const { solver, roads } = parts.web;
     const { data } = solver;
@@ -191,7 +192,7 @@ export default function LivingWeb({ quality }: { quality: Quality }) {
 
     /** Where a place on the screen meets the plane of the web. */
     const reach = (px: number, py: number) => {
-      live.ray.setFromCamera(live.ndc.set(px, py), camera);
+      live.ray.setFromCamera(live.ndc.set((px / size.width) * 2 - 1, 1 - (py / size.height) * 2), camera);
       const { origin, direction } = live.ray.ray.applyMatrix4(live.toLocal);
       return live.spot.copy(origin).addScaledVector(direction, -origin.z / direction.z);
     };

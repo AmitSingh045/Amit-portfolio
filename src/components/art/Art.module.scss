@@ -120,3 +120,33 @@
   stroke: $flare;
   stroke-width: 13;
 }
+
+.initials {
+  font-family: $font-display;
+  font-size: 270px;
+  font-stretch: 60%;
+  font-weight: 800;
+}
+
+// The spider as a still, for when it does not move.
+.leg {
+  fill: none;
+  stroke: $mist;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.shell {
+  fill: $steel;
+  stroke: $mist;
+  stroke-width: 1.4;
+}
+
+.lens {
+  fill: $volt;
+}
+
+.glint {
+  fill: $silk;
+}

@@ -7,6 +7,9 @@ uniform vec3 uMist;
 uniform vec3 uFlare;
 uniform vec3 uVolt;
 uniform vec4 uPackets[PACKETS]; // place, strength
+uniform vec4 uSpider; // place in view space, strength
+uniform vec4 uPulse; // origin and radius in CSS pixels from the bottom left, strength
+uniform float uPixel;
 
 varying float vSide;
 varying float vHalf;
@@ -49,6 +52,11 @@ void main() {
     vec3 gap = vLocal - uPackets[i].xyz;
     message += uPackets[i].w * exp(-dot(gap, gap) * 5.0);
   }
+  // The spider's own light, and the ring of its sense passing by.
+  vec3 near = vView - uSpider.xyz;
+  message += uSpider.w * exp(-dot(near, near) * 1.5) * 0.75;
+  float ring = distance(gl_FragCoord.xy / uPixel, uPulse.xy) - uPulse.z;
+  message += uPulse.w * exp(-ring * ring * 0.0006);
   message = min(message, 1.0);
   color = mix(color, uVolt * 1.25, message * (1.0 - tension * 0.5));
   alpha = max(alpha, message * 0.95);

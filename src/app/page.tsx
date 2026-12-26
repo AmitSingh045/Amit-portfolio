@@ -11,6 +11,7 @@ import Skills from "@/components/sections/Skills";
 import Motion from "@/components/ui/Motion";
 import MotionProvider from "@/components/ui/MotionProvider";
 import Nav from "@/components/ui/Nav";
+import ProgressThread from "@/components/ui/ProgressThread";
 
 const person = {
   "@context": "https://schema.org",
@@ -40,6 +41,7 @@ export default function HomePage() {
         <Contact />
       </main>
       <Footer />
+      <ProgressThread />
       <Motion />
     </MotionProvider>
   );

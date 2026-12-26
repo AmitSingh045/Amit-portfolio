@@ -37,10 +37,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#07080D", colorScheme: "dark" };
 
 /**
- * Runs before the first paint, so the name never flashes from solid to faint:
- * where threads are going to weave it, it starts out faint.
+ * Runs before the first paint, so nothing flashes: the name starts out faint
+ * where threads are going to weave it, and the scene starts out dark when the
+ * opening is about to play, once per session.
  */
-const waitForThreads = `if(window.WebGL2RenderingContext&&!location.hash&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.name="wait"`;
+const waitForThreads = `if(window.WebGL2RenderingContext&&!location.hash&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement.dataset;d.name="wait";try{if(!sessionStorage.getItem("opening-seen"))d.opening="wait"}catch(e){}}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

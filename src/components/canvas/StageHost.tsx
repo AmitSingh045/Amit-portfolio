@@ -22,6 +22,14 @@ class Boundary extends Component<{ onError: () => void; children: ReactNode }, {
   }
 }
 
+/** Without the scene there is nothing to wait for: shows the page as it is. */
+function forget() {
+  const { dataset } = document.documentElement;
+  delete dataset.canvas;
+  delete dataset.name;
+  delete dataset.opening;
+}
+
 /**
  * Loads Three.js after the first paint, and only when it will be used. Until
  * then, with reduced motion or without WebGL, the SVG webs stay in place.
@@ -33,7 +41,7 @@ export default function StageHost() {
   useEffect(() => {
     const start = () => {
       const possible = hasWebGL();
-      if (!possible) delete document.documentElement.dataset.name;
+      if (!possible) forget();
       setAllowed(possible);
     };
     if ("requestIdleCallback" in window) {
@@ -48,10 +56,7 @@ export default function StageHost() {
 
   useEffect(() => {
     if (!show) return;
-    return () => {
-      delete document.documentElement.dataset.canvas;
-      delete document.documentElement.dataset.name;
-    };
+    return forget;
   }, [show]);
 
   const onReady = useCallback(() => {

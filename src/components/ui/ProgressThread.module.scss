@@ -1,0 +1,114 @@
+@use "../../styles/tokens" as *;
+
+.rail {
+  position: fixed;
+  top: 50%;
+  right: 0.75rem;
+  z-index: $z-content;
+  width: 1px;
+  height: min(26rem, 56vh);
+  background: $line;
+  transform: translateY(-50%);
+
+  // Phones have the menu for this, and no room beside the words.
+  @media (max-width: 767px) {
+    right: 0.5rem;
+    pointer-events: none;
+  }
+}
+
+.spun {
+  position: absolute;
+  inset: 0;
+  background: $silk;
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.knots {
+  position: absolute;
+  inset: 0;
+
+  @media (max-width: 767px) {
+    display: none;
+  }
+
+  li {
+    position: absolute;
+    right: -0.75rem;
+
+    @for $i from 1 through 5 {
+      &:nth-child(#{$i}) {
+        top: calc(#{($i - 1) * 25%} - 22px);
+      }
+    }
+  }
+}
+
+.knot {
+  position: relative;
+  display: block;
+  width: 36px;
+  height: 44px;
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: calc(0.75rem - 3px);
+    width: 7px;
+    height: 7px;
+    background: $night;
+    border: 1px solid $mist;
+    border-radius: 50%;
+    transform: translateY(-50%);
+    transition: background-color $ui $ease, border-color $ui $ease;
+  }
+
+  &[aria-current]::after {
+    background: $silk;
+    border-color: $silk;
+  }
+
+  &:hover::after {
+    background: $volt;
+    border-color: $volt;
+  }
+}
+
+.label {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  padding: 0.25rem 0.75rem;
+  background: $steel;
+  font-size: $text-14;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity $ui $ease;
+  pointer-events: none;
+
+  .knot:hover &,
+  .knot:focus-visible & {
+    opacity: 1;
+  }
+}
+
+.still {
+  position: absolute;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+
+  :global(html[data-canvas="ready"]) & {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    width: 34px;
+    height: 34px;
+  }
+}
