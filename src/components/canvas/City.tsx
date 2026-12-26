@@ -1,18 +1,15 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { BoxGeometry, InstancedBufferAttribute, InstancedMesh, Matrix4, ShaderMaterial } from "three";
-import noise from "@/shaders/noise.glsl";
-import fragment from "@/shaders/city.frag";
-import vertex from "@/shaders/city.vert";
+import { Matrix4 } from "three";
+import { GROUND } from "@/lib/route";
 import { random } from "@/lib/web";
-import { shared } from "./uniforms";
+import { cityBlocks, cityMaterial } from "./cityModel";
 
-const GROUND = -44;
 const BLOCK = 7.4;
 const DEPTH = 25;
 
-/** A city of instanced boxes, one draw call. Its windows live in the shader. */
+/** The city under the hero, seen from above. */
 export default function City({ columns }: { columns: number }) {
   const city = useMemo(() => {
     const next = random(77);
@@ -39,24 +36,15 @@ export default function City({ columns }: { columns: number }) {
         if (tall > 0.62) box(x, z, 0.09, height * 1.42, 0.09, [0.7, 0]);
       }
     }
-    const geometry = new BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-    geometry.setAttribute("aSeed", new InstancedBufferAttribute(new Float32Array(seeds), 2));
-    const material = new ShaderMaterial({
-      vertexShader: vertex,
-      fragmentShader: noise + fragment,
-      uniforms: { ...shared },
-    });
-    const mesh = new InstancedMesh(geometry, material, boxes.length);
-    boxes.forEach((matrix, i) => mesh.setMatrixAt(i, matrix));
+    const mesh = cityBlocks(boxes, seeds, cityMaterial());
     mesh.position.y = GROUND;
-    mesh.frustumCulled = false;
     return mesh;
   }, [columns]);
 
   useEffect(
     () => () => {
       city.geometry.dispose();
-      (city.material as ShaderMaterial).dispose();
+      city.material.dispose();
       city.dispose();
     },
     [city]

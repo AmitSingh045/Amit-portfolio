@@ -34,6 +34,8 @@ export const stage = {
   progress: 0,
   /** How far the hero has been scrolled away: 0 to 1. */
   hero: 0,
+  /** The picture that has come forward, so its panel is not drawn twice. */
+  open: null as Element | null,
   /** The visitor asked the spider to rest. */
   resting: false,
   /** False while the opening plays. */

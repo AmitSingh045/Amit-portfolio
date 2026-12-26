@@ -1,9 +1,39 @@
+@use "sass:color";
 @use "../../styles/tokens" as *;
 @use "../../styles/mixins" as *;
 
+// Tall enough to hold a whole project still while the camera waits at it.
+@mixin held {
+  @media (min-width: 1024px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
 .projects {
+  // The camera flies out of the last project over this distance.
+  padding-bottom: 30vh;
+}
+
+.intro {
   @include container;
-  padding-bottom: $section;
+  position: relative;
+  min-height: 70vh;
+
+  // Shade behind the words, open towards the street.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -30vh calc(50% - 50vw);
+    z-index: -1;
+    background: color.change($night, $alpha: 0.72);
+
+    @include from(1024px) {
+      background: linear-gradient(90deg, color.change($night, $alpha: 0.86) 20%, transparent 85%);
+    }
+
+    mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent);
+    pointer-events: none;
+  }
 }
 
 .title {
@@ -13,112 +43,161 @@
   font-size: clamp(2.5rem, 6vw, 5.5rem);
 }
 
-// Four boards at four sizes, so the section reads as a route through a city
-// and not as a list of cards.
-.project {
-  @include grid;
-  row-gap: 1.75rem;
-  margin-top: clamp(4rem, 9vw, 8rem);
+.note {
+  max-width: 26rem;
+  margin-top: 1.5rem;
+  font-size: $text-18;
 }
 
-.board {
-  @include cut-corners;
+.stop {
+  // Room for the swing from one project to the next.
+  & + & {
+    margin-top: 45vh;
+  }
+
+  @include held {
+    height: 125vh;
+
+    & + & {
+      margin-top: 0;
+    }
+  }
+}
+
+.hold {
+  @include container;
+  @include grid;
+  row-gap: 1.5rem;
+  align-items: center;
+
+  @include held {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding-top: $nav-height;
+    padding-bottom: 1.5rem;
+  }
+}
+
+// The first picture is the billboard. The others hang in front of it.
+.boards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+
+  @include from(1024px) {
+    grid-column: 1 / span 7;
+    gap: 0 6%;
+    width: 100%;
+    max-width: calc((100vh - #{$nav-height} - 3rem) * 1.14);
+  }
+}
+
+.panel {
   position: relative;
-  aspect-ratio: 10 / 7;
-  background: $steel;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+
+  &:first-child {
+    grid-column: 1 / -1;
+  }
+
+  &:not(:first-child) {
+    z-index: 1;
+
+    @include from(1024px) {
+      margin-top: -13%;
+    }
+  }
+
+  img {
+    @include cut-corners(1.25rem);
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
 }
 
 .art {
+  @include cut-corners;
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  background: $steel;
+}
+
+// The scene draws the panels, these stay for the keyboard and for readers.
+:global(html[data-canvas="ready"]) .panel:not([data-failed]) {
+  img,
+  .art {
+    opacity: 0;
+  }
 }
 
 .words {
+  @include cut-corners;
+  padding: clamp(1.5rem, 2.4vw, 2.5rem);
+  background: color.change($night, $alpha: 0.92);
+
   @include from(1024px) {
-    align-self: center;
+    grid-column: 8 / -1;
   }
 }
 
-.project[data-slug="expense-tracker"] {
+// Every second project hangs on the other side of the street.
+.stop:nth-of-type(even) {
   @include from(1024px) {
-    .board {
-      grid-column: 1 / span 8;
-      // Runs off the left edge of the window.
-      margin-left: calc(-1 * #{$margin});
+    .boards {
+      grid-column: 6 / -1;
+      grid-row: 1;
+      justify-self: end;
     }
 
     .words {
-      grid-column: 9 / span 4;
+      grid-column: 1 / span 5;
+      grid-row: 1;
     }
   }
 }
 
-.project[data-slug="decision-app"] {
+.stop[data-slug="decision-app"] {
   @include from(1024px) {
-    .board {
-      grid-column: 1 / -1;
-      aspect-ratio: 5 / 2;
+    // Its small screens hang above the billboard.
+    .boards {
+      max-width: calc((100vh - #{$nav-height} - 3rem) * 1.06);
     }
 
-    .words {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: 5fr 7fr;
-      gap: 0 $gap;
-      align-items: start;
+    .panel:first-child {
+      grid-row: 2;
+      margin-top: 1%;
     }
 
-    .name,
-    .date,
-    .summary {
-      grid-column: 1;
-    }
-
-    .facts,
-    .stack,
-    .code {
-      grid-column: 2;
-    }
-
-    .facts {
-      grid-row: 1 / span 3;
+    .panel:not(:first-child) {
       margin-top: 0;
     }
+  }
+}
 
-    .code {
-      justify-self: start;
+.stop[data-slug="task-manager"] {
+  @include from(1024px) {
+    .panel:nth-child(2) {
+      grid-column: 2;
     }
   }
 }
 
-.project[data-slug="task-manager"] {
-  @include from(1024px) {
-    .board {
-      grid-column: 6 / span 7;
-      grid-row: 1;
-      aspect-ratio: 1;
-      margin-right: calc(-1 * #{$margin});
-    }
+.stop[data-slug="django-blog"] {
+  .panel {
+    aspect-ratio: 10 / 7;
+  }
 
+  @include from(1024px) {
     .words {
       grid-column: 1 / span 4;
-      grid-row: 1;
-    }
-  }
-}
-
-.project[data-slug="django-blog"] {
-  @include from(1024px) {
-    .board {
-      grid-column: 2 / span 6;
-      aspect-ratio: 5 / 4;
-    }
-
-    .words {
-      grid-column: 9 / span 4;
-      align-self: end;
     }
   }
 }
@@ -129,33 +208,93 @@
 }
 
 .date {
-  margin-top: 0.75rem;
+  margin-top: 0.625rem;
   color: $mist;
 }
 
 .summary {
   max-width: 34rem;
-  margin-top: 1rem;
-  font-size: $text-22;
-  line-height: 1.4;
+  margin-top: 0.75rem;
+  font-size: $text-18;
+  line-height: 1.45;
+
+  @media (min-width: 1440px) and (min-height: 860px) {
+    font-size: $text-22;
+  }
 }
 
 .facts {
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
 
   li {
-    padding-block: 0.625rem;
+    padding-block: 0.5rem;
     border-top: 1px solid $line;
   }
 }
 
 .stack {
-  margin-top: 1rem;
+  margin-top: 0.75rem;
   color: $mist;
 }
 
 .code {
   @include link;
   @include tap-target;
-  margin-top: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+// One screenshot at full size, in front of everything.
+.forward {
+  --dim: 1;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 1rem;
+  overflow: hidden;
+  border: 0;
+  background: none;
+
+  &[open] {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1rem;
+  }
+
+  &::backdrop {
+    background: none;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: $night;
+    opacity: calc(var(--dim) * 0.9);
+    pointer-events: none;
+  }
+
+  img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 7rem);
+    outline: 1px solid $line;
+  }
+}
+
+.close {
+  @include tap-target;
+  justify-content: center;
+  padding: 0 1.5rem;
+  background: $silk;
+  color: $night;
+  border-radius: $radius;
+  font-weight: 600;
+  opacity: var(--dim);
 }

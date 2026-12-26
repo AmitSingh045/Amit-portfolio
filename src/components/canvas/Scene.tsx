@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { advance, Canvas, useFrame, useThree } from "@react-three/fiber";
-import type { Group } from "three";
+import {
+  WebGLRenderTarget,
+  type Camera,
+  type Group,
+  type Object3D,
+  type Scene as ThreeScene,
+  type WebGLRenderer,
+} from "three";
 import { gsap } from "@/lib/gsap";
 import { lowerTier, pickTier, qualities, type Tier } from "@/lib/quality";
 import { listenToVisitor, stage } from "@/lib/stage";
@@ -13,10 +20,12 @@ import Glass from "./Glass";
 import LivingWeb from "./LivingWeb";
 import NameWeave from "./NameWeave";
 import PortraitPlate from "./PortraitPlate";
+import ProjectCity from "./ProjectCity";
 import Rain from "./Rain";
 import Sense from "./Sense";
 import Sky from "./Sky";
 import SpiderActor from "./SpiderActor";
+import SwingThread from "./SwingThread";
 
 interface Props {
   onReady: () => void;
@@ -32,19 +41,44 @@ function HeroWorld({ children }: { children: ReactNode }) {
   return <group ref={group}>{children}</group>;
 }
 
+/** Draws everything once, hidden chapters too, onto a picture nobody sees. */
+function rehearse(gl: WebGLRenderer, scene: ThreeScene, camera: Camera) {
+  const hidden: Object3D[] = [];
+  scene.traverse((object) => {
+    if (!object.visible) hidden.push(object);
+  });
+  const unseen = new WebGLRenderTarget(4, 4);
+  hidden.forEach((object) => (object.visible = true));
+  gl.setRenderTarget(unseen);
+  gl.render(scene, camera);
+  gl.setRenderTarget(null);
+  hidden.forEach((object) => (object.visible = false));
+  unseen.dispose();
+}
+
 /**
- * Builds every shader at once, so none has to be built in the middle of a
- * scroll, and says when the scene has really been drawn.
+ * Builds every shader before the first frame, so none has to be built in the
+ * middle of a scroll. The graphics driver does it next to the page, which
+ * stays usable. Says when that is done, and when the scene has been drawn.
  */
-function Warm({ onReady }: { onReady: () => void }) {
+function Warm({ onBuilt, onReady }: { onBuilt: () => void; onReady: () => void }) {
   const { gl, scene, camera } = useThree();
   const frames = useRef(0);
   useFrame(() => {
     if (++frames.current === 2) onReady();
   });
   useEffect(() => {
-    gl.compile(scene, camera);
-  }, [gl, scene, camera]);
+    let live = true;
+    void gl.compileAsync(scene, camera).then(() => {
+      if (!live) return;
+      // Drivers put the last touches to a shader when it is first drawn.
+      rehearse(gl, scene, camera);
+      onBuilt();
+    });
+    return () => {
+      live = false;
+    };
+  }, [gl, scene, camera, onBuilt]);
   return null;
 }
 
@@ -59,6 +93,10 @@ const PATIENCE = 2;
 export default function Scene({ onReady, onLost }: Props) {
   const [tier, setTier] = useState<Tier>(pickTier);
   const quality = qualities[tier];
+  const built = useRef(false);
+  const onBuilt = useCallback(() => {
+    built.current = true;
+  }, []);
 
   useEffect(() => listenToVisitor(), []);
 
@@ -70,7 +108,7 @@ export default function Scene({ onReady, onLost }: Props) {
     const tick = (time: number) => {
       const delta = time - last;
       last = time;
-      if (document.hidden) return;
+      if (document.hidden || !built.current) return;
       advance(time);
       frames++;
 
@@ -112,12 +150,14 @@ export default function Scene({ onReady, onLost }: Props) {
         <NameWeave />
         <Curtain />
       </HeroWorld>
+      <ProjectCity quality={quality} />
       <Sense />
       <Glass>
         <PortraitPlate />
         <SpiderActor />
       </Glass>
-      <Warm onReady={onReady} />
+      <SwingThread />
+      <Warm onBuilt={onBuilt} onReady={onReady} />
     </Canvas>
   );
 }

@@ -43,7 +43,13 @@ export const copy = {
   spider: { rest: "Let the spider rest", wake: "Wake the spider" },
   menu: { open: "Menu", close: "Close" },
   hero: { primary: "See my projects", secondary: "Download CV" },
-  projects: { title: "Four apps, built from the inside out", code: "View code" },
+  projects: {
+    title: "Four apps, built from the inside out",
+    note: "The screens are real. The names and amounts in them are made up.",
+    code: "View code",
+    enlarge: "Enlarge",
+    close: "Close",
+  },
   skills: { title: "What I work with", focus: "Current focus" },
   contact: {
     title: "Pull a thread. I'll answer.",

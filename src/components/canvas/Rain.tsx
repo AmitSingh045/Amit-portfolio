@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
-import { InstancedBufferAttribute, InstancedBufferGeometry, PlaneGeometry, ShaderMaterial } from "three";
+import { InstancedBufferAttribute, InstancedBufferGeometry, PlaneGeometry, ShaderMaterial, Vector3 } from "three";
 import fragment from "@/shaders/rain.frag";
 import vertex from "@/shaders/rain.vert";
+import { route } from "@/lib/route";
 import { random } from "@/lib/web";
 import { shared } from "./uniforms";
 
@@ -25,7 +26,7 @@ export default function Rain({ count }: { count: number }) {
     const material = new ShaderMaterial({
       vertexShader: vertex,
       fragmentShader: fragment,
-      uniforms: { ...shared, uDrop: { value: 0 } },
+      uniforms: { ...shared, uFrom: { value: new Vector3() }, uWind: { value: new Vector3() } },
       transparent: true,
       depthWrite: false,
       side: 2,
@@ -42,7 +43,9 @@ export default function Rain({ count }: { count: number }) {
   );
 
   useFrame(({ camera }) => {
-    material.uniforms.uDrop.value = camera.position.y;
+    // It stands still in the world while the camera moves through it.
+    material.uniforms.uFrom.value.copy(camera.position);
+    material.uniforms.uWind.value.copy(route.velocity).clampLength(0, 60);
   });
 
   return <mesh geometry={geometry} material={material} frustumCulled={false} renderOrder={10} />;

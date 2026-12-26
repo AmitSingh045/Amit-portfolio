@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils } from "three";
+import { followRoute, route, travel } from "@/lib/route";
 import { stage } from "@/lib/stage";
 import { shared } from "./uniforms";
 
@@ -16,6 +17,8 @@ const DROP = 11;
 export default function CameraRig() {
   const lean = useRef({ x: 0, y: 0 });
 
+  useEffect(followRoute, []);
+
   useFrame(({ camera, gl, clock, size }, delta) => {
     const { pointer, hero, view } = stage;
     Object.assign(view, { width: size.width, height: size.height });
@@ -24,13 +27,23 @@ export default function CameraRig() {
     lean.current.x = MathUtils.damp(lean.current.x, x, 2.2, Math.min(delta, 0.1));
     lean.current.y = MathUtils.damp(lean.current.y, y, 2.2, Math.min(delta, 0.1));
 
-    // Scrolling lets the camera sink towards the city.
-    camera.position.set(lean.current.x * 0.5, lean.current.y * 0.28 - hero * DROP, 10);
-    camera.rotation.set(PITCH - lean.current.y * 0.012 - hero * 0.16, -lean.current.x * 0.03, 0);
+    travel(stage.scroll, view, Math.min(delta, 0.1));
+    camera.rotation.order = "YXZ";
+    const { x: leanX, y: leanY } = lean.current;
+    if (route.active) {
+      camera.position.copy(route.camera);
+      camera.position.x += leanX * 0.45;
+      camera.position.y += leanY * 0.25;
+      camera.rotation.set(route.pitch + leanY * 0.006, route.yaw - leanX * 0.012, route.roll);
+    } else {
+      // Scrolling lets the camera sink towards the city.
+      camera.position.set(leanX * 0.5, leanY * 0.28 - hero * DROP, 10);
+      camera.rotation.set(PITCH - leanY * 0.012 - hero * 0.16, -leanX * 0.03, 0);
+    }
     camera.updateMatrixWorld();
 
     shared.uTime.value = clock.elapsedTime;
-    shared.uFade.value = 1 - MathUtils.smoothstep(hero, 0.55, 0.98);
+    shared.uFade.value = route.active ? route.fade : 1 - MathUtils.smoothstep(hero, 0.55, 0.98);
     gl.getDrawingBufferSize(shared.uResolution.value);
     shared.uPixel.value = gl.getPixelRatio();
   });

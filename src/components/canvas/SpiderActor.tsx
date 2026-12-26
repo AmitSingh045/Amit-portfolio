@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, Matrix4, Quaternion, Vector3 } from "three";
 import { Spider, type Box, type World } from "@/lib/spider";
+import { route } from "@/lib/route";
 import { now, pulse, stage } from "@/lib/stage";
 import { opening, openingWanted, playOpening, startOpening } from "./opening";
 import { buildSpider } from "./spiderModel";
@@ -159,7 +160,7 @@ export default function SpiderActor() {
       position[2]
     );
     uniforms.uTo.value[0].set(creature.anchor[0], creature.anchor[1], 0);
-    uniforms.uShow.value[0].set(creature.thread * 0.85, 0);
+    uniforms.uShow.value[0].set(creature.thread * 0.85 * (1 - route.reach), 0);
 
     const { mode } = creature;
     const rise = MathUtils.clamp((position[2] / size - 17) / 180, 0, 1);
