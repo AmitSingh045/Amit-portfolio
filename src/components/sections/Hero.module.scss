@@ -13,6 +13,15 @@
   position: absolute;
   inset: 0;
 
+  // The drawn web gives way to the living one.
+  > svg {
+    transition: opacity 900ms $ease;
+  }
+
+  :global(html[data-canvas="ready"]) & > svg {
+    opacity: 0;
+  }
+
   // Keeps the threads quiet behind the words.
   &::after {
     content: "";
@@ -21,6 +30,17 @@
     background:
       linear-gradient(transparent 70%, $night),
       linear-gradient(90deg, rgba($night, 0.92) 12%, rgba($night, 0.35) 55%, transparent 75%);
+  }
+
+  // The canvas carries on under the next chapter, so it needs no floor.
+  :global(html[data-canvas="ready"]) &::after {
+    background: linear-gradient(90deg, rgba($night, 0.8) 8%, rgba($night, 0.3) 50%, transparent 72%);
+    mask-image: linear-gradient(#000 70%, transparent);
+
+    // Words cover the full width of a phone, so the web is clear above them.
+    @media (max-width: 767px) {
+      background: linear-gradient(transparent 20%, rgba($night, 0.62) 36%, rgba($night, 0.62) 66%, transparent 92%);
+    }
   }
 }
 
@@ -56,6 +76,8 @@
 .content {
   @include container;
   position: relative;
+  // Above the night that the next chapter lays over the scene.
+  z-index: 1;
   padding-block: calc(#{$nav-height} + 1rem) 3rem;
 }
 
@@ -74,7 +96,7 @@
 
   // The first line is pulled tight, the second is released.
   > :first-child {
-    font-stretch: 88%;
+    font-stretch: 87.5%;
   }
 
   > :last-child {
@@ -83,6 +105,23 @@
 
   @include from(1024px) {
     font-size: min(#{$text-display}, 22svh);
+  }
+
+  // Before the threads have pulled tight. The animation fills the letters on
+  // its own if the scene is late.
+  :global(html[data-name="wait"]) & {
+    color: rgba($silk, 0.1);
+    animation: fill 700ms $ease 1.8s forwards;
+  }
+
+  :global(html[data-name="woven"]) & {
+    transition: color 600ms $ease;
+  }
+}
+
+@keyframes fill {
+  to {
+    color: $silk;
   }
 }
 

@@ -1,6 +1,7 @@
 import { profile } from "@/data/profile";
 import { focusSkill, skillGroups } from "@/data/skills";
 import { siteUrl } from "@/lib/site";
+import StageHost from "@/components/canvas/StageHost";
 import About from "@/components/sections/About";
 import Contact from "@/components/sections/Contact";
 import Footer from "@/components/sections/Footer";
@@ -29,6 +30,7 @@ export default function HomePage() {
   return (
     <MotionProvider>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
+      <StageHost />
       <Nav />
       <main id="main" tabIndex={-1}>
         <Hero />
