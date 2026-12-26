@@ -196,10 +196,6 @@
 }
 
 .stop[data-slug="django-blog"] {
-  .panel {
-    aspect-ratio: 10 / 7;
-  }
-
   @include from(1024px) {
     .words {
       grid-column: 1 / span 4;

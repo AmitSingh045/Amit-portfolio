@@ -44,22 +44,17 @@
   @include text-button;
 }
 
-// The dark sheet the ink dries on, ruled like a notebook.
+// The dark sheet the ink dries on.
 .page {
   min-height: 17rem;
   padding: 1.75rem clamp(1.25rem, 2.5vw, 2.25rem);
-  background: repeating-linear-gradient($night 0 31px, $line 31px 32px);
+  background: $night;
   overflow: clip;
 
   &[data-empty] {
     display: grid;
     place-items: center;
     color: $mist;
-
-    p {
-      padding: 0 0.75rem;
-      background: $night;
-    }
   }
 }
 
@@ -70,7 +65,10 @@
   overflow-wrap: anywhere;
 }
 
+// Ruled like a notebook, from below the title.
 .line {
+  min-height: 160px;
+  background: repeating-linear-gradient(transparent 0 31px, $line 31px 32px);
   font-size: $text-18;
   line-height: 32px;
   overflow-wrap: anywhere;

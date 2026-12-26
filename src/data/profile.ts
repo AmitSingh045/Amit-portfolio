@@ -47,7 +47,8 @@ export const copy = {
   hero: { primary: "See my projects", secondary: "Download CV" },
   projects: {
     title: "Four apps, built from the inside out",
-    note: "The screens are real. The names and amounts in them are made up.",
+    note: "The screens are real unless marked. The names and amounts in them are made up.",
+    recreation: "The picture shows a recreation with sample data, not the app itself.",
     enter: "Step inside",
     back: "Back to the city",
     next: "Next",

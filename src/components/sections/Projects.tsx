@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { copy } from "@/data/profile";
-import { projects } from "@/data/projects";
+import { projects, type Shot } from "@/data/projects";
 import ProjectArt from "@/components/art/ProjectArt";
 import TearLink from "@/components/project/TearLink";
 import styles from "./Projects.module.scss";
@@ -9,16 +9,23 @@ import Shots, { type ShotFile } from "./Shots";
 
 const hasImage = (name: string) => existsSync(join(process.cwd(), "public", "images", `${name}.webp`));
 
-/** Only pictures that are in the folder. Without any, the artwork stands in. */
-const pictures = projects.map((project) =>
-  project.shots
+/** Only pictures that are in the folder. */
+const inFolder = (shots: readonly Shot[]) =>
+  shots
     .filter((shot) => hasImage(shot.file))
     .map<ShotFile>((shot) => ({
       alt: shot.alt,
       large: `/images/${shot.file}.webp`,
       small: hasImage(`${shot.file}-small`) ? `/images/${shot.file}-small.webp` : undefined,
-    }))
-);
+    }));
+
+/** Real screens first, then the recreation. Without either, the artwork stands in. */
+const pictures = projects.map(({ shots, recreation }) => {
+  const real = inFolder(shots);
+  if (real.length > 0 || !recreation) return { files: real, recreated: false };
+  const files = inFolder([recreation]);
+  return { files, recreated: files.length > 0 };
+});
 
 export default function Projects() {
   return (
@@ -38,9 +45,9 @@ export default function Projects() {
           aria-labelledby={project.slug}
         >
           <div className={styles.hold} data-hold>
-            <div className={styles.boards} data-count={pictures[i].length}>
-              {pictures[i].length > 0 ? (
-                <Shots shots={pictures[i]} />
+            <div className={styles.boards} data-count={pictures[i].files.length}>
+              {pictures[i].files.length > 0 ? (
+                <Shots shots={pictures[i].files} />
               ) : (
                 <div className={styles.panel} data-panel>
                   <ProjectArt slug={project.slug} className={styles.art} />
@@ -61,6 +68,7 @@ export default function Projects() {
                 </ul>
               )}
               <p className={styles.stack}>{project.stack.join(", ")}</p>
+              {pictures[i].recreated && <p className={styles.stack}>{copy.projects.recreation}</p>}
               <div className={styles.actions}>
               <TearLink slug={project.slug} className={styles.enter}>
                 {copy.projects.enter}

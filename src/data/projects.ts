@@ -17,6 +17,8 @@ export interface Project {
   /** Left out when there is no public repo. The link is then not shown. */
   repo?: string;
   shots: readonly Shot[];
+  /** Our own demo of the app. Hangs there, and says so, until a real shot is in the folder. */
+  recreation?: Shot;
 }
 
 export const projects: readonly Project[] = [
@@ -80,5 +82,9 @@ export const projects: readonly Project[] = [
     shots: [
       { file: "blog-1", alt: "Django Blog" },
     ],
+    recreation: {
+      file: "blog-recreation",
+      alt: "Recreation of Django Blog: a form with a title and a first line, next to the published post, Notes from a rainy evening",
+    },
   },
 ];

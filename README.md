@@ -52,7 +52,7 @@ Drawn artwork stands in for any that is missing:
 | --- | --- | --- |
 | `amit.webp` | 800 x 1000 | in place |
 | `expense-tracker-1` to `-3`, `decision-app-1` to `-3`, `task-manager-1`, `-2` | with a `-small` copy | in place |
-| `blog-1.webp` | like the others | missing |
+| `blog-1.webp` | like the others | missing, the labelled `blog-recreation.webp` hangs there until it exists |
 
 ## How it is put together
 
