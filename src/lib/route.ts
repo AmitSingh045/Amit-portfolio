@@ -21,7 +21,12 @@ const BRACKET = 2.2;
 const TOWER_DEPTH = 10;
 /** The arc of the swing: the steeper, the longer it floats at the top. */
 const ARC = 0.98;
-const DIP = 21;
+const DIP = 26;
+/** It never comes closer to the street than this. */
+const CLEARANCE = 7;
+/** Degrees the view opens at full speed. */
+export const FIELD = 45;
+const RUSH = 17;
 
 interface Rect {
   left: number;
@@ -53,6 +58,7 @@ export interface Tower {
 
 export interface Stop {
   slug: string;
+  words: HTMLElement | null;
   /** Scroll positions between which the camera waits here. */
   enter: number;
   leave: number;
@@ -88,6 +94,7 @@ export const route = {
   /** 0 to 1 through the wait at a stop. */
   hold: 0,
   camera: new Vector3(),
+  field: FIELD,
   pitch: 0,
   yaw: 0,
   roll: 0,
@@ -191,6 +198,7 @@ function measure(view: { width: number; height: number }) {
     const highest = Math.max(...spots.map((spot) => spot.top.y));
     return {
       slug: article.dataset.slug ?? "",
+      words: article.querySelector<HTMLElement>("[data-words]"),
       enter,
       leave,
       start,
@@ -281,7 +289,7 @@ export function travel(scroll: number, view: { width: number; height: number }, 
   before.copy(route.camera);
   if (waiting) {
     route.camera.copy(a.at);
-    Object.assign(route, { yaw: a.yaw, pitch: 0, roll: 0, reach: 0, tension: 0 });
+    Object.assign(route, { yaw: a.yaw, pitch: 0, roll: 0, field: FIELD, reach: 0, tension: 0 });
   } else {
     poseAt(from + 1, scroll, b);
     // A pendulum: slow to start, fast at the bottom, floating at the top.
@@ -289,7 +297,7 @@ export function travel(scroll: number, view: { width: number; height: number }, 
     const s = 0.5 + (0.5 * Math.sin(angle)) / Math.sin(ARC);
     const low = (Math.cos(angle) - Math.cos(ARC)) / (1 - Math.cos(ARC));
     route.camera.lerpVectors(a.at, b.at, s);
-    route.camera.y -= low * DIP;
+    route.camera.y -= low * Math.max(0, Math.min(DIP, route.camera.y - GROUND - CLEARANCE));
 
     // Around the tower it has just been looking at.
     let lean = from < 0 ? 0 : -stops[from].side || 1;
@@ -309,7 +317,8 @@ export function travel(scroll: number, view: { width: number; height: number }, 
     route.yaw = lerp(a.yaw, b.yaw, smoothstep(t, 0, 1)) - lean * bank * 0.07;
     route.roll = -lean * Math.sin(2 * Math.PI * t) * 0.075;
     // Looks down into the fall, and up out of it.
-    route.pitch = -0.13 * Math.sin(2 * Math.PI * t) - 0.09 * Math.pow(bank, 3);
+    route.field = FIELD + RUSH * Math.pow(bank, 2.5);
+    route.pitch = -0.2 * Math.sin(2 * Math.PI * t) - 0.09 * Math.pow(bank, 3);
 
     const next = stops[from + 1];
     if (next) {
@@ -339,6 +348,14 @@ export function travel(scroll: number, view: { width: number; height: number }, 
     damp(route.velocity.y, before.y, 8, delta),
     damp(route.velocity.z, before.z, 8, delta)
   );
+}
+
+/** How visible the words of a stop are. They leave the view free for the swing. */
+export function wordsShown(index: number): number {
+  if (!route.active || route.swing === 1) return 1;
+  // In a swing `first` was left behind and `last` lies ahead.
+  if (index === route.last) return smoothstep(route.swing, 0.64, 0.86);
+  return index === route.first ? 1 - smoothstep(route.swing, 0.08, 0.28) : 1;
 }
 
 /** Where the top left of a spot's HTML box is in the window right now. */

@@ -46,7 +46,7 @@ export default function Projects() {
                 </div>
               )}
             </div>
-            <div className={styles.words}>
+            <div className={styles.words} data-words>
               <h3 id={project.slug} className={styles.name}>
                 {project.name}
               </h3>

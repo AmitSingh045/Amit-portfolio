@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { MathUtils } from "three";
-import { followRoute, route, travel } from "@/lib/route";
+import { MathUtils, type PerspectiveCamera } from "three";
+import { FIELD, followRoute, route, travel } from "@/lib/route";
 import { stage } from "@/lib/stage";
 import { shared } from "./uniforms";
 
@@ -39,6 +39,12 @@ export default function CameraRig() {
       // Scrolling lets the camera sink towards the city.
       camera.position.set(leanX * 0.5, leanY * 0.28 - hero * DROP, 10);
       camera.rotation.set(PITCH - leanY * 0.012 - hero * 0.16, -leanX * 0.03, 0);
+    }
+    const lens = camera as PerspectiveCamera;
+    const field = route.active ? route.field : FIELD;
+    if (lens.fov !== field) {
+      lens.fov = field;
+      lens.updateProjectionMatrix();
     }
     camera.updateMatrixWorld();
 

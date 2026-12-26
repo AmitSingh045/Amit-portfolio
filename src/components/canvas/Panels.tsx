@@ -22,7 +22,7 @@ import fragment from "@/shaders/panel.frag";
 import vertex from "@/shaders/panel.vert";
 import strandFragment from "@/shaders/strand.frag";
 import strandVertex from "@/shaders/strand.vert";
-import { GROUND, pagePlace, route, type Spot, type Stop } from "@/lib/route";
+import { GROUND, pagePlace, route, wordsShown, type Spot, type Stop } from "@/lib/route";
 import { now, stage } from "@/lib/stage";
 import { shared } from "./uniforms";
 
@@ -152,7 +152,8 @@ class Panel {
     this.middle.project(camera);
     const x = (this.middle.x * 0.5 + 0.5) * view.width;
     const y = (0.5 - this.middle.y * 0.5) * view.height;
-    const scale = ((spot.width / spot.unit) * (spot.unit * view.height)) / (0.8284271 * Math.max(1, depth)) / spot.rect.width;
+    const lens = 2 * Math.tan(MathUtils.degToRad(route.field / 2));
+    const scale = ((spot.width / spot.unit) * (spot.unit * view.height)) / (lens * Math.max(1, depth)) / spot.rect.width;
     const width = spot.rect.width * scale;
     const height = spot.rect.height * scale;
     if (here && depth > 4 && !open) {
@@ -269,6 +270,7 @@ export default function Panels({ large }: { large: boolean }) {
   useEffect(
     () => () => {
       for (const panel of model.panels.flat()) panel.dispose();
+      for (const stop of route.stops) if (stop.words) stop.words.style.opacity = "";
       model.geometry.dispose();
       model.threads.dispose();
       model.silk.dispose();
@@ -280,6 +282,11 @@ export default function Panels({ large }: { large: boolean }) {
     const delta = Math.min(frameDelta, 0.05);
     model.panels.forEach((panels, at) => {
       const stop = route.stops[at];
+      if (stop?.words) {
+        const shown = wordsShown(at);
+        const opacity = shown === 1 ? "" : shown.toFixed(2);
+        if (stop.words.style.opacity !== opacity) stop.words.style.opacity = opacity;
+      }
       const wanted = stop && at >= route.first && at <= route.last;
       for (const panel of panels) {
         const spot = stop?.spots[panel.index];

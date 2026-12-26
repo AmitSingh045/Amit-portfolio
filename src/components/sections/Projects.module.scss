@@ -143,6 +143,11 @@
   padding: clamp(1.5rem, 2.4vw, 2.5rem);
   background: color.change($night, $alpha: 0.92);
 
+  // Faded out during a swing, but never while the keyboard is in it.
+  &:focus-within {
+    opacity: 1 !important;
+  }
+
   @include from(1024px) {
     grid-column: 8 / -1;
   }

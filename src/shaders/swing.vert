@@ -24,7 +24,7 @@ void main() {
   vec4 clip = place(position.x);
   vec4 next = place(position.x + 0.02);
   vec2 along = normalize((next.xy / next.w - clip.xy / clip.w) * uResolution + vec2(1e-5));
-  float reach = mix(2.6, 1.3, position.x) * uPixel;
+  float reach = mix(3.6, 1.8, position.x) * uPixel;
   clip.xy += vec2(-along.y, along.x) * position.y * reach / uResolution * 2.0 * clip.w;
   vSide = position.y;
   vAlong = position.x;
