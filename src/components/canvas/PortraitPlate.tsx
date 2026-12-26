@@ -171,7 +171,7 @@ export default function PortraitPlate() {
 
     const { uSize, uCover, uDent, uTouch, uWobble, uArrive, uCell } = material.uniforms;
     uSize.value.set(width, height);
-    uCell.value = size.width < 768 ? 6 : 4;
+    uCell.value = size.width < 768 ? 5 : 4;
     const ratio = width / height;
     uCover.value.set(Math.min(1, ratio / image.ratio), Math.min(1, image.ratio / ratio));
 

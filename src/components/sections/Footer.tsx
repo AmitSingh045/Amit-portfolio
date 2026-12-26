@@ -1,17 +1,16 @@
 import { profile } from "@/data/profile";
 import RestToggle from "@/components/ui/RestToggle";
+import BabySpider from "@/components/ui/BabySpider";
+import FooterName from "./FooterName";
 import styles from "./Footer.module.scss";
 
 /** The name across the full width, sized by the SVG so it always fits. */
 export default function Footer() {
   return (
     <footer className={styles.footer}>
-      <svg viewBox="0 0 1000 96" aria-hidden="true" focusable="false">
-        <text x="0" y="76" textLength="1000" lengthAdjust="spacingAndGlyphs">
-          {profile.name}
-        </text>
-      </svg>
+      <FooterName name={profile.name} />
       <p className="visually-hidden">{profile.name}</p>
+      <BabySpider place="footer" className={styles.baby} />
       <RestToggle className={styles.rest} />
     </footer>
   );

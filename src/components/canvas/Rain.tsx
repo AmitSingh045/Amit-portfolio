@@ -10,7 +10,7 @@ import { random } from "@/lib/web";
 import { shared } from "./uniforms";
 
 /** Streaks around the camera, moved entirely in the vertex shader. */
-export default function Rain({ count }: { count: number }) {
+export default function Rain({ count, fade = shared.uFade }: { count: number; fade?: { value: number } }) {
   const { geometry, material } = useMemo(() => {
     const next = random(5);
     const start = new Float32Array(count * 4);
@@ -26,13 +26,13 @@ export default function Rain({ count }: { count: number }) {
     const material = new ShaderMaterial({
       vertexShader: vertex,
       fragmentShader: fragment,
-      uniforms: { ...shared, uFrom: { value: new Vector3() }, uWind: { value: new Vector3() } },
+      uniforms: { ...shared, uFade: fade, uFrom: { value: new Vector3() }, uWind: { value: new Vector3() } },
       transparent: true,
       depthWrite: false,
       side: 2,
     });
     return { geometry, material };
-  }, [count]);
+  }, [count, fade]);
 
   useEffect(
     () => () => {

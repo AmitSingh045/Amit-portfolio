@@ -58,20 +58,23 @@ export default function SpiderActor() {
       if (bottom - top < height * 0.4) box = { left: toX(left), right: toX(right), top: toY(top), bottom: toY(bottom) };
     }
 
-    const idle = now() - interest.at;
+    const post = stage.resting ? null : stage.post;
+    if (post) box = null;
+    const idle = post ? 0 : now() - interest.at;
     const world: World = {
       width,
       height,
       size: width < 768 ? 0.72 : 1,
       pointer: {
-        x: toX(interest.x),
-        y: toY(interest.y),
-        active: interest.touch ? idle < 3 : pointer.active,
+        x: toX(post?.x ?? interest.x),
+        y: toY(post?.y ?? interest.y),
+        active: post ? true : interest.touch ? idle < 3 : pointer.active,
       },
-      pointerSpeed: last.speed,
+      pointerSpeed: post ? 0 : last.speed,
       idle,
       patience: interest.touch ? 3 : 8,
       hover: box,
+      working: post !== null,
       scrolled: stage.scroll - last.scroll,
       progress: stage.progress,
       resting: stage.resting,

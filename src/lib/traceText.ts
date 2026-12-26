@@ -91,6 +91,32 @@ function stretchName(percent: number): CanvasFontStretch {
 }
 
 /**
+ * One line of text, fitted to a width of 1000 with its baseline at y = 0.
+ * `width` is how large it is drawn to find the outlines: more is finer.
+ * Null when this browser cannot draw the letters on a canvas.
+ */
+export function traceLine(text: string, weight: number, family: string, width: number): Outline[] | null {
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context || !("fontStretch" in context)) return null;
+  const set = (size: number) => {
+    context.font = `${weight} ${size}px ${family}`;
+    context.fontStretch = "semi-expanded";
+  };
+  set(100);
+  const size = (100 * width) / context.measureText(text).width;
+  const baseline = Math.ceil(size);
+  canvas.width = width + PAD * 2;
+  canvas.height = Math.ceil(size * 1.35);
+  set(size);
+  context.fillText(text, PAD, baseline);
+  const { data, width: across, height } = context.getImageData(0, 0, canvas.width, canvas.height);
+  const loops = trace((x, y) => data[(y * across + x) * 4 + 3], across, height);
+  const scale = width / 1000;
+  return loops.map((loop) => ({ points: resample(loop, -PAD / scale, -baseline / scale, scale) }));
+}
+
+/**
  * Letters are drawn one at a time at the place the browser gave them. Returns
  * null when this browser cannot draw the same letters on a canvas.
  */

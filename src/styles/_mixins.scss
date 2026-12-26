@@ -6,6 +6,12 @@
   }
 }
 
+@mixin below-tablet {
+  @media (max-width: 767.98px) {
+    @content;
+  }
+}
+
 @mixin container {
   width: 100%;
   max-width: calc(#{$container} + 2 * #{$margin});

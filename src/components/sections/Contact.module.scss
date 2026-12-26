@@ -15,14 +15,28 @@
 }
 
 // First light: deep blue, and one thin red line on the horizon.
-.dawn {
+.dawn,
+.blue,
+.red {
   position: absolute;
   inset: 0;
+}
+
+.blue {
   background: linear-gradient(
-    $night 25%,
-    #{color.mix($volt, $night, 22%)} calc(var(--horizon) - 5.5rem),
-    #{color.mix($blood, $night, 55%)} calc(var(--horizon) - 1.5rem),
-    $flare var(--horizon)
+    $night 12%,
+    #{color.mix($volt, $night, 13%)} 55%,
+    #{color.mix($volt, $night, 30%)} var(--horizon),
+    $steel var(--horizon)
+  );
+}
+
+.red {
+  background: linear-gradient(
+    transparent calc(var(--horizon) - 7rem),
+    #{color.mix($blood, $night, 60%)} calc(var(--horizon) - 1.25rem),
+    $flare var(--horizon),
+    transparent var(--horizon)
   );
 }
 
@@ -94,11 +108,33 @@
   }
 }
 
-.direct {
+.side {
+  display: flex;
+  flex-direction: column;
+
   @include from(1024px) {
     grid-column: 8 / span 5;
-    padding-top: 3rem;
   }
+}
+
+// The web is tied to the form, the words above it and the edge of the page.
+.catch {
+  position: relative;
+  width: min(62vw, 17rem);
+  aspect-ratio: 1;
+  // On a phone right below the form, so the note is seen to land.
+  order: -1;
+  margin: 2.5rem auto 5.5rem;
+
+  @include from(1024px) {
+    order: 0;
+    margin: 6.5rem auto 0 2rem;
+  }
+}
+
+.baby {
+  right: 6.5rem;
+  bottom: clamp(9rem, 20vw, 17rem);
 }
 
 .status {

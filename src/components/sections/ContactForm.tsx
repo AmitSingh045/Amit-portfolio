@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import styles from "./Contact.module.scss";
 
 /** There is no server behind this: it fills in a message in the visitor's own email app. */
-export default function ContactForm() {
+export default function ContactForm({ onSent }: { onSent: (message: string) => void }) {
   const [opened, setOpened] = useState(false);
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -19,6 +19,7 @@ export default function ContactForm() {
     const body = encodeURIComponent(`${message}\r\n\r\n${name}\r\n${email}`);
     window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
     setOpened(true);
+    onSent(message);
   };
 
   return (

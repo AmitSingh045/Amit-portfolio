@@ -12,6 +12,7 @@ import CameraRig from "./CameraRig";
 import Curtain from "./Curtain";
 import City from "./City";
 import Glass from "./Glass";
+import LastRain from "./LastRain";
 import LivingWeb from "./LivingWeb";
 import NameWeave from "./NameWeave";
 import PortraitPlate from "./PortraitPlate";
@@ -19,6 +20,7 @@ import ProjectCity from "./ProjectCity";
 import { rehearse } from "./rehearse";
 import Rain from "./Rain";
 import Sense from "./Sense";
+import SkillThreads from "./SkillThreads";
 import Sky from "./Sky";
 import SpiderActor from "./SpiderActor";
 import SwingThread from "./SwingThread";
@@ -139,10 +141,12 @@ export default function Scene({ home, onReady, onLost }: Props) {
         <Curtain />
       </HeroWorld>
       <ProjectCity quality={quality} />
+      <LastRain count={quality.rain} />
       <Sense />
       <Universes quality={quality} />
       <Glass>
         {home && <PortraitPlate />}
+        {home && <SkillThreads />}
         <SpiderActor />
       </Glass>
       <SwingThread />

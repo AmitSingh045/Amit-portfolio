@@ -1,0 +1,307 @@
+@use "sass:color";
+@use "../../styles/tokens" as *;
+@use "../../styles/mixins" as *;
+
+.play {
+  @include from(1024px) {
+    grid-column: 1 / -1;
+  }
+}
+
+.stage {
+  position: relative;
+  aspect-ratio: 1 / 1.3;
+  user-select: none;
+  -webkit-user-select: none;
+
+  @include from(768px) {
+    aspect-ratio: 1 / 0.92;
+  }
+
+  @include from(1024px) {
+    aspect-ratio: auto;
+    // The web, and the line below it, on one screen.
+    height: clamp(33rem, min(58vw, 100svh - 11rem), 50rem);
+  }
+}
+
+// As large as the last ring, whatever the shape of the stage.
+.web {
+  position: absolute;
+  left: 6%;
+  top: 10%;
+  width: 88%;
+  height: 80%;
+  overflow: visible;
+
+  // The scene draws it while it moves.
+  [data-playing] > & {
+    visibility: hidden;
+  }
+}
+
+.frame,
+.thread {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.frame {
+  stroke: $silk;
+  stroke-width: 1;
+  opacity: 0.2;
+}
+
+.thread {
+  stroke: $silk;
+  stroke-width: 1.2;
+  opacity: 0.55;
+  transition: opacity 300ms $ease;
+
+  &[data-project] {
+    opacity: 0;
+  }
+
+  &[data-lit] {
+    stroke: $volt;
+    stroke-width: 2;
+    opacity: 1;
+  }
+
+  // Their other ends, the projects, are only shown where there is room.
+  @include below-tablet {
+    &[data-project] {
+      display: none;
+    }
+  }
+}
+
+// The knot of each skill sits on the crossing, its name right below.
+.skill,
+.focus {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: $radius;
+}
+
+.skill {
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  color: $mist;
+  font-size: $text-14;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  [data-playing] & {
+    will-change: transform;
+  }
+
+  @include from(1024px) {
+    font-size: $text-16;
+  }
+
+  &::before {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    margin-top: 17.5px;
+    border-radius: 50%;
+    background: $silk;
+    box-shadow: 0 0 0 4px $night;
+    transition: transform $ui $ease, background-color $ui $ease;
+  }
+
+  // On a phone there is only room for the name that was asked for.
+  span {
+    position: relative;
+    z-index: 1;
+    margin-top: 7px;
+    padding: 2px 8px;
+    background: $night;
+    border-radius: $radius;
+    transition: color $ui $ease;
+
+    @include below-tablet {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  &[data-state] {
+    color: $silk;
+
+    &::before {
+      background: $volt;
+    }
+  }
+
+  &[data-state="active"] {
+    z-index: 3;
+
+    &::before {
+      transform: scale(1.7);
+    }
+
+    span {
+      opacity: 1;
+      font-weight: 600;
+    }
+  }
+}
+
+.focus {
+  z-index: 2;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+
+  // The first crossings are close to it on a phone, and go first.
+  @include below-tablet {
+    z-index: 0;
+  }
+
+  @include from(768px) {
+    min-width: 7rem;
+    min-height: 5.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  background: $night;
+  transform: translate(-50%, -50%);
+
+  span {
+    @include display(140%);
+    color: $silk;
+    font-size: 1.75rem;
+
+    @include from(768px) {
+      font-size: clamp(2.25rem, 5vw, 4rem);
+    }
+
+    // The current focus is what it is aware of: the one lit word.
+    text-shadow: 0 0 28px $volt;
+  }
+
+  small {
+    color: $volt;
+    font-size: $text-14;
+    line-height: 1.3;
+
+    @include from(768px) {
+      margin-top: 0.375rem;
+    }
+
+    @include from(1024px) {
+      font-size: $text-16;
+    }
+  }
+}
+
+.projects {
+  display: none;
+
+  @include from(768px) {
+    display: block;
+  }
+
+  li {
+    position: absolute;
+    z-index: 1;
+
+    &::before {
+      content: "";
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border: 1px solid $silk;
+      background: $night;
+      transform: rotate(45deg);
+    }
+
+    &[data-near]::before {
+      border-color: $volt;
+      background: $volt;
+    }
+  }
+
+  a {
+    @include link;
+    @include tap-target;
+    padding-inline: 1.25rem;
+    color: $mist;
+  }
+
+  [data-near] a {
+    color: $silk;
+  }
+
+  // The mark is where the threads arrive.
+  [data-corner="0"],
+  [data-corner="2"] {
+    left: calc(1.5% - 4.5px);
+
+    &::before {
+      left: 0;
+    }
+  }
+
+  [data-corner="1"],
+  [data-corner="3"] {
+    right: calc(1.5% - 4.5px);
+
+    &::before {
+      right: 0;
+    }
+  }
+
+  [data-corner="0"],
+  [data-corner="1"] {
+    top: calc(4% - 22px);
+  }
+
+  [data-corner="2"],
+  [data-corner="3"] {
+    bottom: calc(4% - 22px);
+  }
+
+  li::before {
+    top: 17.5px;
+  }
+}
+
+.below {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-top: 1rem;
+
+  p {
+    flex: 1 1 18rem;
+    min-height: 4.6em;
+    display: flex;
+    align-items: center;
+    font-size: $text-18;
+    line-height: 1.5;
+
+    @include from(768px) {
+      min-height: 3.2em;
+    }
+
+    @include from(1024px) {
+      font-size: $text-22;
+    }
+  }
+}
+
+.sound {
+  @include link;
+  @include tap-target;
+  font-size: $text-16;
+}

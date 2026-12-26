@@ -29,6 +29,8 @@ export interface World {
   hover: Box | null;
   /** Pixels the page moved this frame, positive when scrolling down. */
   scrolled: number;
+  /** It has a thread in hand, and stays close to its end. */
+  working: boolean;
   /** 0 at the top of the page, 1 at the end. */
   progress: number;
   resting: boolean;
@@ -107,6 +109,8 @@ export class Spider {
   private laneSpeed = 0;
   /** Hangs where it stopped, instead of on its own lane by the edge. */
   private near = false;
+  /** It has just finished a thread, and goes home instead of staying there. */
+  private worked = false;
   /** The leg that is pointing or cleaning. */
   private raised: LegState | null = null;
   private held: { x: number; y: number } | null = null;
@@ -262,7 +266,7 @@ export class Spider {
   // Walking ------------------------------------------------------------------
 
   /** Where it wants to stand: beside the cursor, or at the edge of a button. */
-  private stand({ hover, pointer, width, height, size }: World): [number, number, number, number] {
+  private stand({ hover, pointer, width, height, size, working }: World): [number, number, number, number] {
     const [x, y] = this.position;
     if (hover) {
       const nearX = clamp(x, hover.left, hover.right);
@@ -284,7 +288,7 @@ export class Spider {
     let dy = y - pointer.y;
     const length = Math.hypot(dx, dy);
     if (length < 1) dx = 1;
-    const share = (DISTANCE * size) / (length || 1);
+    const share = ((working ? 26 : DISTANCE) * size) / (length || 1);
     dx *= share;
     dy *= share;
     // Against the edge of the screen it goes round to the other side.
@@ -295,6 +299,7 @@ export class Spider {
 
   private walk(dt: number, world: World) {
     const { size, hover } = world;
+    if (world.working || world.idle < 0.5) this.worked = world.working;
     // It stands on the page, which moves a little under it.
     const carry = world.scrolled * CARRY;
     this.position[1] += carry;
@@ -310,7 +315,7 @@ export class Spider {
     const distance = Math.hypot(dx, dy);
 
     if (!this.interested(world) || Math.abs(this.scrollSpeed) > 2200) {
-      this.near = !world.resting && Math.abs(this.scrollSpeed) < 400 && world.width >= 768;
+      this.near = !this.worked && !world.resting && Math.abs(this.scrollSpeed) < 400 && world.width >= 768;
       this.lane = this.anchor[0] = this.position[0];
       this.anchor[1] = this.ceiling(world);
       this.length = this.anchor[1] - this.position[1];

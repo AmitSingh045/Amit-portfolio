@@ -9,7 +9,6 @@
   @include container;
   @include grid;
   row-gap: 3rem;
-  align-items: center;
   padding-bottom: $section;
 }
 
@@ -23,42 +22,25 @@
   }
 }
 
-// Java sits at the hub of the web.
-.focus {
+// Everything the web says, as plain text.
+.list {
   position: relative;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  aspect-ratio: 1;
-  max-width: 34rem;
 
   @include from(1024px) {
-    grid-column: 1 / span 5;
+    grid-column: 1 / -1;
   }
 }
 
-.web {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.java {
-  @include display(140%);
-  position: relative;
-  font-size: clamp(2.25rem, 5vw, 3.75rem);
-}
-
-.note {
-  position: relative;
-  margin-top: 0.25rem;
-  color: $volt;
-}
-
 .groups {
+  display: grid;
+  column-gap: $gap;
+
+  @include from(768px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
   @include from(1024px) {
-    grid-column: 7 / span 6;
+    grid-template-columns: repeat(4, 1fr);
   }
 
   > div {
@@ -73,12 +55,21 @@
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
+    gap: 0.25rem 1.25rem;
     margin-top: 0.5rem;
+
+    @include from(1024px) {
+      flex-direction: column;
+    }
   }
 
   li {
-    font-size: $text-22;
-    line-height: 1.4;
+    font-size: $text-18;
+    line-height: 1.5;
   }
+}
+
+.baby {
+  top: -2.75rem;
+  right: 6.5rem;
 }

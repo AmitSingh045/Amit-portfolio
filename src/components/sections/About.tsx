@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import PortraitArt from "@/components/art/PortraitArt";
+import BabySpider from "@/components/ui/BabySpider";
 import { about, profile } from "@/data/profile";
 import styles from "./About.module.scss";
 import Facts from "./Facts";
@@ -32,6 +33,7 @@ export default function About() {
           <PortraitArt initials={portrait.initials} />
         )}
       </div>
+      <BabySpider place="about" className={styles.baby} />
       <Facts className={styles.facts} facts={about.facts} />
     </section>
   );

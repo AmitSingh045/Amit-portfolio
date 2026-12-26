@@ -1,0 +1,67 @@
+@use "sass:color";
+@use "../../styles/tokens" as *;
+
+.web,
+.wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: $silk;
+  stroke-linecap: round;
+}
+
+.spoke,
+.spiral {
+  stroke-dasharray: 1;
+}
+
+.spoke {
+  stroke-width: 0.5;
+  opacity: 0.6;
+}
+
+.spiral {
+  stroke-width: 0.45;
+  opacity: 0.75;
+}
+
+.wrap {
+  z-index: 2;
+  stroke-width: 0.9;
+}
+
+// A sheet of paper. Its upper half folds down over the words.
+.note {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: 128px;
+  height: 88px;
+  // Folded, only its lower half is left: that is what hits the middle.
+  margin: -66px 0 0 -64px;
+  transform-origin: 50% 75%;
+  overflow: visible;
+  perspective: 500px;
+  background: linear-gradient(transparent 50%, $silk 50%);
+  color: $night;
+
+  p {
+    position: absolute;
+    inset: 50% 0 0;
+    padding: 6px 10px;
+    overflow: hidden;
+    font-size: $text-14;
+    line-height: 1.25;
+  }
+}
+
+.flap {
+  position: absolute;
+  inset: 0 0 50%;
+  background: #{color.mix($silk, $mist, 70%)};
+  transform-origin: 50% 100%;
+}

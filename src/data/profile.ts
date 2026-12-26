@@ -40,6 +40,7 @@ export const about = {
 export const copy = {
   skipLink: "Skip to content",
   chapters: "Chapters",
+  baby: { label: "A tiny spider is hiding here", hello: "hi" },
   spider: { rest: "Let the spider rest", wake: "Wake the spider" },
   menu: { open: "Menu", close: "Close" },
   hero: { primary: "See my projects", secondary: "Download CV" },
@@ -56,7 +57,14 @@ export const copy = {
     enlarge: "Enlarge",
     close: "Close",
   },
-  skills: { title: "What I work with", focus: "Current focus" },
+  skills: {
+    title: "What I work with",
+    focus: "Current focus",
+    hint: "Pick a skill to see where I used it.",
+    web: "Skills, tied to the ones they belong with and the projects they were used in",
+    soundOn: "Turn the sound on",
+    soundOff: "Turn the sound off",
+  },
   contact: {
     title: "Pull a thread. I'll answer.",
     name: "Your name",

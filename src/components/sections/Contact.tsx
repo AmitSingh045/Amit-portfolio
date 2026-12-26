@@ -1,8 +1,10 @@
 import { copy, profile } from "@/data/profile";
 import Skyline from "@/components/art/Skyline";
+import BabySpider from "@/components/ui/BabySpider";
 import CopyButton from "@/components/ui/CopyButton";
-import ContactForm from "./ContactForm";
 import styles from "./Contact.module.scss";
+import ContactDesk from "./ContactDesk";
+import Dawn from "./Dawn";
 
 export default function Contact() {
   const links = [
@@ -13,32 +15,32 @@ export default function Contact() {
 
   return (
     <section id="contact" className={styles.contact} aria-labelledby="contact-title">
-      <div className={styles.dawn}>
+      <Dawn>
         <Skyline className={styles.city} />
-      </div>
+      </Dawn>
       <div className={styles.inner}>
         <h2 id="contact-title" className={styles.title}>
           {copy.contact.title}
         </h2>
-        <div className={styles.form}>
-          <ContactForm />
-        </div>
-        <address className={styles.direct}>
-          <p className={styles.status}>{profile.status}</p>
-          <a className={styles.email} href={`mailto:${profile.email}`}>
-            {profile.email}
-          </a>
-          <div>
-            <CopyButton value={profile.email} />
-          </div>
-          <ul className={styles.links}>
-            {links.map((link) => (
-              <li key={link.label}>
-                <a href={link.href}>{link.label}</a>
-              </li>
-            ))}
-          </ul>
-        </address>
+        <ContactDesk>
+          <address className={styles.direct}>
+            <p className={styles.status}>{profile.status}</p>
+            <a className={styles.email} href={`mailto:${profile.email}`}>
+              {profile.email}
+            </a>
+            <div>
+              <CopyButton value={profile.email} />
+            </div>
+            <ul className={styles.links}>
+              {links.map((link) => (
+                <li key={link.label}>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </address>
+        </ContactDesk>
+        <BabySpider place="contact" className={styles.baby} />
       </div>
     </section>
   );

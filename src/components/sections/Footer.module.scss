@@ -27,6 +27,25 @@
     font-stretch: 110%;
     font-weight: 600;
   }
+
+  // The same letters as one loose thread that can be plucked.
+  path {
+    fill: none;
+    stroke: $silk;
+    stroke-width: 1.25px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  svg {
+    // Leaves the room below for scrolling by touch.
+    touch-action: pan-y;
+  }
+}
+
+.baby {
+  right: 20%;
+  bottom: 1rem;
 }
 
 // Only where there is a living spider to put to rest.

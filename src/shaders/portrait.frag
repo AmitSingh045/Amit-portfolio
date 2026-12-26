@@ -42,6 +42,9 @@ void main() {
   float soft = fwidth(grid.x) * 0.9;
   float ink = 1.0 - smoothstep(size - soft, size + soft, r);
   vec3 print = mix(uSteel * 0.7, uSilk, ink);
+  // A face needs its half tones: under the dots of a photo lies the photo.
+  float still = smoothstep(0.02, 0.95, shade(uv)) * uArrive;
+  print = mix(print, mix(uNight, uSilk, still), 0.62 * uPhoto);
 
   // A thin red light along the edges that turn away from the lamp.
   float gap = 0.003;
