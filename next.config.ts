@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Lets a check build run without touching the files a running server uses.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // Without this the browser asks again each time it needs the same picture.
+  headers: async () => [
+    {
+      source: "/images/:file*",
+      headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+    },
+  ],
   sassOptions: {
     silenceDeprecations: ["legacy-js-api"],
   },

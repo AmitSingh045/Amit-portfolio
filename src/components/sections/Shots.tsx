@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { copy } from "@/data/profile";
 import { gsap } from "@/lib/gsap";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
@@ -25,6 +25,25 @@ export default function Shots({ shots }: { shots: readonly ShotFile[] }) {
   const leaving = useRef(false);
   const [shown, setShown] = useState(shots[0]);
   const reduced = useReducedMotion();
+
+  // Fetched while the page is still being read, so a slow or broken connection
+  // later on does not leave a billboard empty. The browser keeps the answer.
+  useEffect(() => {
+    let timer = 0;
+    const early = () => {
+      timer = window.setTimeout(() => {
+        for (const { small } of shots) {
+          if (small) fetch(small, { priority: "low" }).then((answer) => answer.blob()).catch(() => {});
+        }
+      }, 200);
+    };
+    if (document.readyState === "complete") early();
+    else window.addEventListener("load", early, { once: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("load", early);
+    };
+  }, [shots]);
 
   /** Where the panel hangs, told from where the large picture lies. */
   const away = () => {
