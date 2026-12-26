@@ -4,6 +4,6 @@ const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 /** Public address of the site, without a trailing slash. */
 export const siteUrl = (configured || (vercel ? `https://${vercel}` : "http://localhost:3000")).replace(/\/$/, "");
 
-export const siteTitle = "Amit Kumar Singh, computer science student building with Django";
+export const siteTitle = "Amit Kumar Singh, Java Backend Developer";
 export const siteDescription =
-  "Computer science student at SOA University (ITER) focused on Java backend development, with web apps built in Python and Django. Open to software and backend internships, graduating 2028.";
+  "Computer science student at SOA University (ITER), focused on Java backend development. Four full Django apps built. Open to internships, graduating 2028.";

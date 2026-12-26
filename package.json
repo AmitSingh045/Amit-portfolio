@@ -27,7 +27,6 @@
     "@types/react-dom": "^19.1.0",
     "@types/three": "^0.175.0",
     "raw-loader": "^4.0.2",
-    "shiki": "^4.8.2",
     "typescript": "^5.8.2"
   }
 }

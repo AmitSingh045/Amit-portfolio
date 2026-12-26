@@ -2,93 +2,106 @@
 @use "../../styles/mixins" as *;
 
 .hero {
-  overflow-x: clip;
-}
-
-.grid {
-  @include container;
-  @include grid;
+  position: relative;
+  display: flex;
   align-items: center;
   min-height: 100svh;
-  padding-top: calc(#{$nav-height} + 1.5rem);
-  padding-bottom: 2rem;
+  overflow: clip;
 }
 
-.text {
-  position: relative;
+.scene {
+  position: absolute;
+  inset: 0;
 
-  @include from(1024px) {
-    grid-column: 1 / span 8;
-    grid-row: 1;
+  // Keeps the threads quiet behind the words.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(transparent 70%, $night),
+      linear-gradient(90deg, rgba($night, 0.92) 12%, rgba($night, 0.35) 55%, transparent 75%);
   }
 }
 
-.title {
+.web {
+  position: absolute;
+  top: 18%;
+  left: 88%;
+  width: max(120vw, 75rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+
+  // On a phone the light packets would sit behind the name.
+  @media (max-width: 767px) {
+    g {
+      display: none;
+    }
+  }
+
+  @include from(768px) {
+    top: 42%;
+    left: 74%;
+  }
+}
+
+.city {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 40%;
+  mask-image: linear-gradient(transparent, #000 60%);
+}
+
+.content {
+  @include container;
+  position: relative;
+  padding-block: calc(#{$nav-height} + 1rem) 3rem;
+}
+
+.name {
   @include display;
+  margin-left: -0.04em;
   font-size: $text-display;
 
-  // Four lines, the copy and the buttons have to fit a 768px tall laptop.
+  @media (max-width: 767px) {
+    font-size: 15.5vw;
+  }
+
+  > span {
+    display: block;
+  }
+
+  // The first line is pulled tight, the second is released.
+  > :first-child {
+    font-stretch: 88%;
+  }
+
+  > :last-child {
+    font-stretch: 150%;
+  }
+
   @include from(1024px) {
-    font-size: min(#{$text-display}, 13.5svh);
+    font-size: min(#{$text-display}, 22svh);
   }
 }
 
-.mask {
-  display: block;
-  overflow: clip;
-  overflow-clip-margin: 0.05em;
-  padding-bottom: 0.16em;
-  margin-bottom: -0.16em;
-  white-space: nowrap;
-}
-
-.line {
-  display: inline-block;
-
-  // CSS rather than GSAP, so it starts with the first paint and does not
-  // wait for JavaScript.
-  @include motion-ok {
-    animation: rise 800ms $ease calc(var(--i) * 70ms) backwards;
-  }
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(110%);
-    font-stretch: 75%;
-  }
+.role {
+  margin-top: 1.75rem;
+  font-size: $text-30;
+  line-height: 1.2;
 }
 
 .intro {
-  max-width: 34rem;
-  margin-top: 1.75rem;
+  max-width: 26rem;
+  margin-top: 0.75rem;
+  color: $mist;
   font-size: $text-18;
-  color: $lichen;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 2rem;
-  margin-top: 1.75rem;
-}
-
-.email {
-  @include link;
-  @include tap-target;
-}
-
-.stack {
-  height: 45vh;
-  height: 45svh;
-  margin-top: 2rem;
-
-  @include from(1024px) {
-    grid-column: 8 / span 5;
-    grid-row: 1;
-    height: min(74svh, 44rem);
-    margin-top: 0;
-    margin-right: calc(-1 * #{$margin} - 2vw);
-  }
+  gap: 1rem;
+  margin-top: 2.25rem;
 }

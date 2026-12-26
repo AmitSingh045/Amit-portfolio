@@ -1,0 +1,29 @@
+@use "../../styles/tokens" as *;
+
+.footer {
+  position: relative;
+  z-index: $z-content;
+  padding: 2rem $margin 1.5rem;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  // Drawn as one thin thread, not as solid letters.
+  text {
+    // The fill covers the inner half of the line, which hides the places where
+    // the parts of a variable font letter overlap.
+    fill: $night;
+    stroke: $silk;
+    stroke-width: 2.5px;
+    paint-order: stroke;
+    vector-effect: non-scaling-stroke;
+    font-family: $font-display;
+    font-size: 100px;
+    font-stretch: 110%;
+    font-weight: 600;
+  }
+}

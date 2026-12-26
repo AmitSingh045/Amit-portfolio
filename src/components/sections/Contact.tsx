@@ -1,39 +1,44 @@
-import { contactLinks, copy, profile } from "@/data/profile";
-import Button from "@/components/ui/Button";
-import CopyEmail from "@/components/ui/CopyEmail";
-import Heading from "@/components/ui/Heading";
-import StackFallback from "@/components/canvas/StackFallback";
-import NameKnockout from "./NameKnockout";
+import { copy, profile } from "@/data/profile";
+import Skyline from "@/components/art/Skyline";
+import CopyButton from "@/components/ui/CopyButton";
+import ContactForm from "./ContactForm";
 import styles from "./Contact.module.scss";
 
 export default function Contact() {
+  const links = [
+    { label: "GitHub", href: profile.github },
+    { label: "LinkedIn", href: profile.linkedin },
+    { label: copy.contact.cv, href: profile.cv },
+  ];
+
   return (
     <section id="contact" className={styles.contact} aria-labelledby="contact-title">
+      <div className={styles.dawn}>
+        <Skyline className={styles.city} />
+      </div>
       <div className={styles.inner}>
-        <Heading id="contact-title" className={styles.title}>
+        <h2 id="contact-title" className={styles.title}>
           {copy.contact.title}
-        </Heading>
-        <div className={styles.email}>
-          <CopyEmail />
+        </h2>
+        <div className={styles.form}>
+          <ContactForm />
         </div>
-        <div className={styles.actions}>
-          <Button href={`mailto:${profile.email}`} magnetic>
-            {copy.contact.mailto}
-          </Button>
+        <address className={styles.direct}>
+          <p className={styles.status}>{profile.status}</p>
+          <a className={styles.email} href={`mailto:${profile.email}`}>
+            {profile.email}
+          </a>
+          <div>
+            <CopyButton value={profile.email} />
+          </div>
           <ul className={styles.links}>
-            {contactLinks.map((link) => (
-              <li key={link.href}>
+            {links.map((link) => (
+              <li key={link.label}>
                 <a href={link.href}>{link.label}</a>
               </li>
             ))}
           </ul>
-        </div>
-      </div>
-      <div className={styles.closing} aria-hidden="true">
-        <div className={styles.stack} data-stack-anchor="footer">
-          <StackFallback light="response" active={2} standIn />
-        </div>
-        <NameKnockout />
+        </address>
       </div>
     </section>
   );

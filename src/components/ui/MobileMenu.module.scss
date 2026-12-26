@@ -8,11 +8,22 @@
   display: flex;
   flex-direction: column;
   padding: 0 $margin 2rem;
-  background: $ink;
-  overflow-y: auto;
+  background: $night;
+  overflow: hidden auto;
+}
+
+.web {
+  position: absolute;
+  top: -14rem;
+  right: -16rem;
+  width: 44rem;
+  height: 44rem;
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .top {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -20,26 +31,69 @@
 }
 
 .name {
-  font-weight: 600;
-  font-stretch: 110%;
+  font-family: $font-display;
+  font-weight: 700;
 }
 
 .close {
   @include tap-target;
-  padding: 0 1rem;
-  border: 1px solid $lichen;
-  border-radius: $radius-control;
+  justify-content: center;
+  padding: 0 1.25rem;
+  border: 1px solid $mist;
+  border-radius: $radius;
+  background: $night;
 }
 
+// Each link hangs on its own thread, a little lower than the one before.
 .links {
-  margin-top: auto;
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  min-height: 30rem;
+
+  li {
+    position: relative;
+    grid-row: 1;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: -1rem;
+      left: 0.75rem;
+      width: 1px;
+      height: calc(var(--drop) + 1rem);
+      background: linear-gradient(transparent, $silk);
+    }
+
+    &:nth-child(1) {
+      --drop: 24rem;
+    }
+
+    &:nth-child(2) {
+      --drop: 18rem;
+    }
+
+    &:nth-child(3) {
+      --drop: 12rem;
+    }
+
+    &:nth-child(4) {
+      --drop: 6rem;
+    }
+  }
 }
 
 .link {
-  @include display;
+  @include display(110%);
+  position: absolute;
+  top: var(--drop);
+  left: 0;
   display: flex;
   align-items: center;
-  min-height: 4.5rem;
-  font-size: $text-44;
+  min-width: 44px;
+  min-height: 4rem;
+  font-size: 2.25rem;
   text-decoration: none;
+  white-space: nowrap;
 }

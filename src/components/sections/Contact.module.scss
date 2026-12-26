@@ -1,91 +1,121 @@
+@use "sass:color";
 @use "../../styles/tokens" as *;
 @use "../../styles/mixins" as *;
 
 .contact {
-  padding-top: $section;
-  overflow-x: clip;
+  --city: clamp(9rem, 22vw, 18rem);
+  --horizon: calc(100% - var(--city) * 0.38);
+
+  position: relative;
+  overflow: clip;
+}
+
+// First light: deep blue, and one thin red line on the horizon.
+.dawn {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    $night 25%,
+    #{color.mix($volt, $night, 22%)} calc(var(--horizon) - 5.5rem),
+    #{color.mix($blood, $night, 55%)} calc(var(--horizon) - 1.5rem),
+    $flare var(--horizon)
+  );
+}
+
+.city {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: var(--city);
 }
 
 .inner {
   @include container;
+  @include grid;
+  position: relative;
+  row-gap: 3rem;
+  padding-bottom: clamp(14rem, 28vw, 24rem);
 }
 
 .title {
-  @include display;
-  max-width: 17ch;
-  font-size: clamp(2.75rem, 6vw, 5.5rem);
+  @include display(130%);
+  @include hangs-from-thread;
+  max-width: 12ch;
+  font-size: clamp(2.75rem, 7.5vw, 7rem);
+
+  @include from(1024px) {
+    grid-column: 1 / -1;
+  }
+}
+
+.form {
+  @include cut-corners;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: $steel;
+
+  @include from(1024px) {
+    grid-column: 1 / span 6;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 1.25rem;
+    color: $mist;
+  }
+
+  input,
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 0.375rem;
+    padding: 0.625rem 0.875rem;
+    background: $night;
+    border: 1px solid $mist;
+    border-radius: $radius;
+    color: $silk;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+.sent {
+  max-width: 28rem;
+
+  &:not(:empty) {
+    margin-top: 1rem;
+  }
+}
+
+.direct {
+  @include from(1024px) {
+    grid-column: 8 / span 5;
+    padding-top: 3rem;
+  }
+}
+
+.status {
+  max-width: 26rem;
+  font-size: $text-18;
 }
 
 .email {
-  margin-top: clamp(2.5rem, 5vw, 4rem);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 2.5rem;
-  margin-top: 1.5rem;
+  @include link;
+  @include tap-target;
+  margin-block: 1.25rem 1rem;
+  font-size: clamp(1.25rem, 2.4vw, 1.875rem);
 }
 
 .links {
   display: flex;
-  gap: 1.75rem;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+  margin-top: 1.5rem;
 
   a {
     @include link;
     @include tap-target;
-  }
-}
-
-.closing {
-  margin-top: 4rem;
-  padding-inline: $margin;
-}
-
-.stack {
-  width: min(20rem, 70vw);
-  // The proportions of the closed stack, so it stands on the letters.
-  aspect-ratio: 1.09;
-  margin-inline: auto;
-
-  @include from(1024px) {
-    width: 24rem;
-    margin-right: 12%;
-  }
-}
-
-.name {
-  // Seen through the letters until the canvas takes over, and without WebGL.
-  background: linear-gradient(100deg, color-mix(in srgb, $response 45%, $ink), $response 45%, color-mix(in srgb, $response 45%, $ink));
-  padding-bottom: 1px;
-
-  svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    font-family: $font-sans;
-    font-stretch: 120%;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    overflow: visible;
-  }
-
-  .wide {
-    display: none;
-  }
-
-  @include from(768px) {
-    .wide {
-      display: block;
-    }
-
-    .tall {
-      display: none;
-    }
-  }
-
-  :global(html[data-canvas="ready"]) & {
-    background: none;
   }
 }

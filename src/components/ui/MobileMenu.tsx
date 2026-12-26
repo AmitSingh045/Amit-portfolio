@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { AnimatePresence, m } from "framer-motion";
-import { navLinks, profile } from "@/data/profile";
+import { copy, navLinks, profile } from "@/data/profile";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
+import WebArt from "@/components/art/WebArt";
 import styles from "./MobileMenu.module.scss";
 
 interface Props {
@@ -59,21 +60,22 @@ export default function MobileMenu({ open, onClose }: Props) {
           className={styles.panel}
           role="dialog"
           aria-modal="true"
-          aria-label="Menu"
+          aria-label={copy.menu.open}
           onKeyDown={onKeyDown}
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
           transition={{ duration: 0.24, ease: EASE }}
         >
+          <WebArt className={styles.web} seed={5} spokes={14} rings={9} />
           <div className={styles.top}>
             <span className={styles.name}>{profile.name}</span>
             <button type="button" className={styles.close} onClick={onClose}>
-              Close
+              {copy.menu.close}
             </button>
           </div>
           <ul className={styles.links}>
-            {[...navLinks, { label: "CV", href: profile.cv }].map((link) => (
+            {[...navLinks, { label: copy.contact.cv, href: profile.cv }].map((link) => (
               <li key={link.href}>
                 <a href={link.href} className={styles.link} onClick={onClose}>
                   {link.label}

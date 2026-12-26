@@ -1,22 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, JetBrains_Mono } from "next/font/google";
+import { Anybody, Geist } from "next/font/google";
 import type { ReactNode } from "react";
 import { copy, profile } from "@/data/profile";
 import { siteDescription, siteTitle, siteUrl } from "@/lib/site";
 import "@/styles/globals.scss";
 
-const archivo = Archivo({
+const anybody = Anybody({
   subsets: ["latin"],
   axes: ["wdth"],
-  variable: "--font-archivo",
+  variable: "--font-anybody",
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--font-geist",
   display: "swap",
-  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -35,11 +34,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#0B0F0E", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#07080D", colorScheme: "dark" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${mono.variable}`}>
+    <html lang="en" className={`${anybody.variable} ${geist.variable}`}>
       <body>
         <a className="skip-link" href="#main">
           {copy.skipLink}

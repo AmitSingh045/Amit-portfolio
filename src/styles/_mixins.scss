@@ -6,20 +6,6 @@
   }
 }
 
-// The journey is pinned only when there is room for it and motion is welcome.
-// Keep in sync with PINNED_QUERY in lib/gsap.ts.
-@mixin pinned {
-  @media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    @content;
-  }
-}
-
-@mixin motion-ok {
-  @media (prefers-reduced-motion: no-preference) {
-    @content;
-  }
-}
-
 @mixin container {
   width: 100%;
   max-width: calc(#{$container} + 2 * #{$margin});
@@ -37,30 +23,30 @@
   }
 }
 
-@mixin display {
-  font-stretch: 120%;
-  font-weight: 650;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
+// The width follows the tension on a thread: narrow pulled, wide released.
+@mixin display($width: 100%) {
+  font-family: $font-display;
+  font-stretch: $width;
+  font-weight: 750;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
 }
 
 @mixin link {
-  color: $bone;
+  color: $silk;
   text-decoration: underline;
-  text-decoration-color: $request;
+  text-decoration-color: $volt;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
+  text-underline-offset: 0.35em;
   transition: color $ui $ease;
 
   @media (hover: hover) {
     &:hover {
-      color: $request;
+      color: $volt;
     }
   }
 }
 
-// A text link that still gives a 44px touch target.
 @mixin tap-target {
   display: inline-flex;
   align-items: center;
@@ -68,27 +54,44 @@
   min-height: 44px;
 }
 
-@mixin panel {
-  position: relative;
-  background: $slab;
-  border: 1px solid $edge;
-  border-radius: $radius-panel;
+// Two opposite corners cut at an angle, like a comic panel.
+@mixin cut-corners($size: $cut) {
+  clip-path: polygon(
+    #{$size} 0,
+    100% 0,
+    100% calc(100% - #{$size}),
+    calc(100% - #{$size}) 100%,
+    0 100%,
+    0 #{$size}
+  );
 }
 
-// The cut-out in a panel's top corner. A fact or a button sits inside it.
-@mixin notch($side: right) {
-  position: absolute;
-  top: -1px;
-  #{$side}: -1px;
-  background: $ink;
-  border-bottom: 1px solid $edge;
+// A thread that comes down from the chapter above and holds up the heading.
+@mixin hangs-from-thread($length: clamp(4rem, 9vw, 8rem)) {
+  position: relative;
+  padding-top: calc(#{$length} + 1.75rem);
 
-  @if $side == right {
-    border-left: 1px solid $edge;
-    border-bottom-left-radius: $radius-panel;
-  } @else {
-    border-right: 1px solid $edge;
-    border-bottom-right-radius: $radius-panel;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: 1.25rem;
+  }
+
+  &::before {
+    top: 0;
+    width: 1px;
+    height: $length;
+    background: linear-gradient(transparent, $silk);
+  }
+
+  &::after {
+    top: calc(#{$length} - 3px);
+    width: 7px;
+    height: 7px;
+    margin-left: -3px;
+    border-radius: 50%;
+    background: $silk;
   }
 }
 

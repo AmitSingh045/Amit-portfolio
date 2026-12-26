@@ -1,12 +1,12 @@
 import { profile } from "@/data/profile";
+import { focusSkill, skillGroups } from "@/data/skills";
 import { siteUrl } from "@/lib/site";
-import CanvasHost from "@/components/canvas/CanvasHost";
+import About from "@/components/sections/About";
 import Contact from "@/components/sections/Contact";
-import Education from "@/components/sections/Education";
+import Footer from "@/components/sections/Footer";
 import Hero from "@/components/sections/Hero";
-import RequestJourney from "@/components/sections/RequestJourney";
+import Projects from "@/components/sections/Projects";
 import Skills from "@/components/sections/Skills";
-import Work from "@/components/sections/Work";
 import Motion from "@/components/ui/Motion";
 import MotionProvider from "@/components/ui/MotionProvider";
 import Nav from "@/components/ui/Nav";
@@ -15,12 +15,13 @@ const person = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.name,
+  jobTitle: profile.role,
+  description: profile.status,
   url: siteUrl,
   email: `mailto:${profile.email}`,
-  description: profile.status,
   affiliation: { "@type": "CollegeOrUniversity", name: profile.study.university },
   homeLocation: { "@type": "Place", name: profile.home },
-  knowsAbout: ["Java", "Python", "Django", ...profile.coursework],
+  knowsAbout: [focusSkill, ...skillGroups.flatMap((group) => group.items)],
   sameAs: [profile.github, profile.linkedin],
 };
 
@@ -31,13 +32,12 @@ export default function HomePage() {
       <Nav />
       <main id="main" tabIndex={-1}>
         <Hero />
-        <RequestJourney />
-        <Work />
+        <About />
+        <Projects />
         <Skills />
-        <Education />
         <Contact />
       </main>
-      <CanvasHost />
+      <Footer />
       <Motion />
     </MotionProvider>
   );

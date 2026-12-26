@@ -1,37 +1,22 @@
-export interface Skill {
+export const focusSkill = "Java";
+
+export interface SkillGroup {
   name: string;
-  usedIn?: string;
-  /** Slabs of the stack this skill belongs to, counted from the top. */
-  slabs: readonly number[];
+  items: readonly string[];
 }
 
-export const skills: readonly Skill[] = [
-  { name: "Java", usedIn: "Current focus", slabs: [] },
-  { name: "Python", usedIn: "All four projects", slabs: [1] },
-  { name: "Django", usedIn: "All four projects", slabs: [2] },
-  { name: "HTML and CSS", usedIn: "Task Manager, Blog", slabs: [0] },
-  { name: "JavaScript", usedIn: "Django Blog", slabs: [0] },
-  { name: "C", slabs: [] },
-];
-
-export const frameworks: readonly string[] = [
-  "Django",
-  "Django REST Framework",
-  "Bootstrap",
-  "Tailwind CSS",
-  "Chart.js",
-  "Pandas",
-];
-
-export const databases: readonly string[] = ["PostgreSQL", "SQLite", "Django ORM"];
-
-export const tools: readonly string[] = ["Git", "GitHub", "Docker", "Docker Compose", "Gunicorn", "VS Code"];
-
-export const concepts: readonly string[] = [
-  "Data Structures and Algorithms",
-  "Object-Oriented Programming",
-  "MVC Architecture",
-  "REST APIs",
-  "CRUD",
-  "Unit Testing",
+export const skillGroups: readonly SkillGroup[] = [
+  { name: "Languages", items: ["Python", "JavaScript", "C", "HTML", "CSS"] },
+  {
+    name: "Frameworks and libraries",
+    items: ["Django", "Django REST Framework", "Bootstrap", "Tailwind CSS", "Chart.js", "Pandas"],
+  },
+  {
+    name: "Data and tools",
+    items: ["PostgreSQL", "SQLite", "Git", "GitHub", "Docker", "Docker Compose", "VS Code"],
+  },
+  {
+    name: "Concepts",
+    items: ["Data structures and algorithms", "Object-oriented programming", "REST APIs", "MVC"],
+  },
 ];

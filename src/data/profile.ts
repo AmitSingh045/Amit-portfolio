@@ -1,90 +1,62 @@
 export interface Profile {
   name: string;
-  headline: readonly string[];
+  /** The name as the hero sets it, one entry per line. */
+  nameLines: readonly string[];
+  role: string;
   intro: string;
   status: string;
-  graduation: number;
-  study: {
-    degree: string;
-    field: string;
-    university: string;
-    city: string;
-    cgpa: string;
-  };
+  study: { degree: string; university: string };
   home: string;
   email: string;
   github: string;
   linkedin: string;
   cv: string;
-  coursework: readonly string[];
-  interests: readonly string[];
 }
 
 export const profile: Profile = {
   name: "Amit Kumar Singh",
-  // One entry per line. The hero sets the breaks, so the type can run large.
-  headline: ["I build", "web apps", "from the", "database up."],
-  intro:
-    "Amit Kumar Singh. Computer science student at SOA University (ITER), currently focused on Java backend development, with projects built in Python and Django. Open to software and backend internships, graduating 2028.",
-  status: "Open to software and backend internships",
-  graduation: 2028,
+  nameLines: ["Amit Kumar", "Singh"],
+  role: "Java Backend Developer",
+  intro: "Computer science student at SOA University, open to internships.",
+  status: "Open to Java backend and software development internships. Graduating 2028.",
   study: {
-    degree: "B.Tech",
-    field: "Computer Science and Engineering",
-    university: "SOA University (ITER)",
-    city: "Bhubaneswar",
-    cgpa: "8.6 / 10",
+    degree: "B.Tech, Computer Science and Engineering",
+    university: "SOA University (ITER), Bhubaneswar",
   },
   home: "Jamshedpur, Jharkhand, India",
   email: "amitsng2005@gmail.com",
   github: "https://github.com/AmitSingh045",
   linkedin: "https://www.linkedin.com/in/amit-kumar-singh-6ab422331",
   cv: "/Amit_Kumar_Singh_CV.pdf",
-  coursework: [
-    "Data Structures and Algorithms",
-    "Object-Oriented Programming",
-    "Linear Algebra",
-    "Database Fundamentals",
-    "Web Development",
-  ],
-  interests: ["web applications", "artificial intelligence", "mathematics"],
 };
+
+export const about = {
+  title: "About me",
+  text: "I'm a computer science student who likes the part of an app you never see. Right now I'm focused on Java backend development. I learned how the pieces fit by building full Django apps: APIs, databases, logins and tests.",
+  facts: ["CGPA 8.6\u00a0/\u00a010", "Graduating 2028", "4 projects built"],
+} as const;
 
 export const copy = {
   skipLink: "Skip to content",
-  hero: { primary: "See my work", secondary: "Email me" },
-  journey: {
-    title: "Follow the request",
-    intro: "What happens when someone publishes a post on a Django site, layer by layer.",
-    codeCaption: "Simplified example",
-  },
-  work: { title: "Four apps, built in Django", demoCaption: "Interactive recreation of the interface" },
-  skills: {
-    title: "What I work with",
-    frameworks: "Frameworks and libraries",
-    databases: "Databases",
-    tools: "Tools",
-    concepts: "Concepts",
-    coursework: "Coursework",
-    interests: "Interests",
-  },
-  education: { title: "Education", graduating: "Graduating", cgpa: "CGPA" },
+  menu: { open: "Menu", close: "Close" },
+  hero: { primary: "See my projects", secondary: "Download CV" },
+  projects: { title: "Four apps, built from the inside out", code: "View code" },
+  skills: { title: "What I work with", focus: "Current focus" },
   contact: {
-    title: "Have an internship or a project? Send a request.",
-    copyHint: "Copy email address",
+    title: "Pull a thread. I'll answer.",
+    name: "Your name",
+    email: "Your email",
+    message: "Message",
+    send: "Open in email",
+    sent: "Your email app should open with the message filled in. If it does not, copy the address instead.",
+    copy: "Copy",
     copied: "Copied",
-    mailto: "Write an email",
+    cv: "CV",
   },
 } as const;
 
 export const navLinks = [
-  { label: "Work", href: "#work" },
+  { label: "Projects", href: "#projects" },
   { label: "Skills", href: "#skills" },
   { label: "Contact", href: "#contact" },
-] as const;
-
-export const contactLinks = [
-  { label: "GitHub", href: profile.github },
-  { label: "LinkedIn", href: profile.linkedin },
-  { label: "CV", href: profile.cv },
 ] as const;

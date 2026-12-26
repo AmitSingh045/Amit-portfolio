@@ -5,8 +5,7 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: $z-nav;
-  background: color-mix(in srgb, $ink 82%, transparent);
-  backdrop-filter: blur(12px);
+  background: linear-gradient($night 40%, transparent);
   transition: transform 260ms $ease;
 
   &[data-hidden]:not(:focus-within) {
@@ -18,24 +17,49 @@
   @include container;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 2rem;
   height: $nav-height;
 }
 
 .name,
 .link,
+.email,
+.cv,
 .menuButton {
   @include tap-target;
   text-decoration: none;
 }
 
 .name {
-  font-weight: 600;
-  font-stretch: 110%;
+  margin-right: auto;
+  font-family: $font-display;
+  font-stretch: 100%;
+  font-weight: 700;
+}
+
+.email,
+.link {
+  color: $mist;
+  transition: color $ui $ease;
+
+  &:hover {
+    color: $silk;
+  }
+}
+
+.email {
+  display: none;
+
+  @include from(1024px) {
+    display: inline-flex;
+    padding-right: 2rem;
+    border-right: 1px solid $line;
+  }
 }
 
 .links {
   display: none;
+  align-items: center;
   gap: 2rem;
 
   @include from(768px) {
@@ -43,25 +67,21 @@
   }
 }
 
-.link {
-  color: $lichen;
-  transition: color $ui $ease;
+.cv,
+.menuButton {
+  justify-content: center;
+  padding: 0 1.25rem;
+  border: 1px solid $mist;
+  border-radius: $radius;
+  background: $night;
+  transition: border-color $ui $ease;
 
   &:hover {
-    color: $bone;
+    border-color: $volt;
   }
 }
 
-.cv {
-  padding-left: 2rem;
-  border-left: 1px solid $edge;
-}
-
 .menuButton {
-  padding: 0 1rem;
-  border: 1px solid $lichen;
-  border-radius: $radius-control;
-
   @include from(768px) {
     display: none;
   }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { navLinks, profile } from "@/data/profile";
+import { copy, navLinks, profile } from "@/data/profile";
 import MobileMenu from "./MobileMenu";
 import styles from "./Nav.module.scss";
 
@@ -31,6 +31,9 @@ export default function Nav() {
           <a href="#top" className={styles.name}>
             {profile.name}
           </a>
+          <a href={`mailto:${profile.email}`} className={styles.email}>
+            {profile.email}
+          </a>
           <ul className={styles.links}>
             {navLinks.map((link) => (
               <li key={link.href}>
@@ -39,9 +42,9 @@ export default function Nav() {
                 </a>
               </li>
             ))}
-            <li className={styles.cv}>
-              <a href={profile.cv} className={styles.link}>
-                CV
+            <li>
+              <a href={profile.cv} className={styles.cv}>
+                {copy.contact.cv}
               </a>
             </li>
           </ul>
@@ -53,7 +56,7 @@ export default function Nav() {
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(true)}
           >
-            Menu
+            {copy.menu.open}
           </button>
         </nav>
       </header>

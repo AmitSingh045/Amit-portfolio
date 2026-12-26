@@ -1,0 +1,101 @@
+@use "../../styles/tokens" as *;
+@use "../../styles/mixins" as *;
+
+.about {
+  @include container;
+  @include grid;
+  row-gap: 4rem;
+  padding-bottom: $section;
+}
+
+.words {
+  @include hangs-from-thread;
+
+  @include from(1024px) {
+    grid-column: 1 / -1;
+  }
+
+  @include from(1200px) {
+    grid-column: 1 / span 7;
+  }
+}
+
+.title {
+  @include display(120%);
+  font-size: $text-44;
+}
+
+.text {
+  margin-top: 1.75rem;
+  font-size: clamp(1.375rem, 2.3vw, 1.875rem);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.study {
+  margin-top: 2rem;
+  color: $mist;
+}
+
+// Three facts, each on a thread of its own length.
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  @include from(768px) {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  @include from(1024px) {
+    grid-column: 1 / -1;
+  }
+
+  @include from(1200px) {
+    grid-column: 8 / span 5;
+  }
+
+  li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 3.5rem;
+    padding: 0.75rem 1.25rem;
+    background: $steel;
+    border-top: 1px solid $silk;
+    font-size: $text-22;
+    font-weight: 500;
+    line-height: 1.2;
+    width: fit-content;
+
+    @include from(768px) {
+      flex: 0 1 9.5rem;
+      min-height: 6.5rem;
+      margin-top: var(--drop);
+
+      &::before {
+        content: "";
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        width: 1px;
+        height: var(--drop);
+        background: linear-gradient(transparent, $silk 60%);
+      }
+    }
+
+    &:nth-child(1) {
+      --drop: 7rem;
+    }
+
+    &:nth-child(2) {
+      --drop: 17rem;
+    }
+
+    &:nth-child(3) {
+      --drop: 11.5rem;
+    }
+  }
+}

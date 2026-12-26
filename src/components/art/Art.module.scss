@@ -1,0 +1,122 @@
+@use "sass:color";
+@use "../../styles/tokens" as *;
+
+.spokes,
+.ring {
+  fill: none;
+  stroke: $silk;
+  vector-effect: non-scaling-stroke;
+}
+
+.spokes {
+  stroke-width: 1.1;
+  opacity: 0.5;
+}
+
+.ring {
+  stroke-width: 1;
+  opacity: 0.38;
+
+  &[data-soft] {
+    opacity: 0.2;
+  }
+}
+
+.packet {
+  fill: $volt;
+}
+
+.packetGlow {
+  fill: $volt;
+  opacity: 0.22;
+}
+
+.cityFar {
+  fill: #{color.mix($steel, $line, 45%)};
+}
+
+.cityNear {
+  fill: $steel;
+}
+
+.windowsFar,
+.windowsNear {
+  stroke: $silk;
+  stroke-width: 4;
+  opacity: 0.35;
+}
+
+.windowsNear {
+  opacity: 0.6;
+}
+
+.fine {
+  fill: none;
+  stroke: $silk;
+  stroke-width: 1.5;
+  opacity: 0.42;
+}
+
+.hole {
+  fill: $steel;
+}
+
+.rosette {
+  fill: none;
+  stroke: $flare;
+  stroke-width: 1.4;
+}
+
+.branch {
+  fill: none;
+  stroke: $silk;
+  stroke-width: 1.4;
+
+  &[data-branch="1"] {
+    opacity: 0.45;
+  }
+
+  &[data-branch="2"] {
+    stroke: $flare;
+  }
+}
+
+.knot {
+  fill: $silk;
+}
+
+.dots {
+  fill: none;
+  stroke: $blood;
+  stroke-linecap: round;
+}
+
+.panels path {
+  fill: $night;
+  stroke: $silk;
+  stroke-width: 7;
+  stroke-linejoin: miter;
+
+  &[data-fill] {
+    fill: $silk;
+  }
+
+  &[data-tick] {
+    fill: none;
+    stroke: $night;
+    stroke-width: 13;
+  }
+}
+
+.ink {
+  fill: none;
+  stroke: $silk;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+.inkTitle {
+  stroke: $flare;
+  stroke-width: 13;
+}
