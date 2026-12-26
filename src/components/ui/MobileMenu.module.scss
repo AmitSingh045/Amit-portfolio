@@ -1,0 +1,45 @@
+@use "../../styles/tokens" as *;
+@use "../../styles/mixins" as *;
+
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: $z-menu;
+  display: flex;
+  flex-direction: column;
+  padding: 0 $margin 2rem;
+  background: $ink;
+  overflow-y: auto;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: $nav-height;
+}
+
+.name {
+  font-weight: 600;
+  font-stretch: 110%;
+}
+
+.close {
+  @include tap-target;
+  padding: 0 1rem;
+  border: 1px solid $lichen;
+  border-radius: $radius-control;
+}
+
+.links {
+  margin-top: auto;
+}
+
+.link {
+  @include display;
+  display: flex;
+  align-items: center;
+  min-height: 4.5rem;
+  font-size: $text-44;
+  text-decoration: none;
+}

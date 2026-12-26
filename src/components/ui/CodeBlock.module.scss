@@ -1,0 +1,47 @@
+@use "../../styles/tokens" as *;
+
+.figure {
+  min-width: 0;
+}
+
+.pre {
+  overflow-x: auto;
+  padding: 0.75rem 0;
+  background: $slab;
+  border: 1px solid $edge;
+  border-radius: $radius-panel;
+  font-family: $font-mono;
+  font-size: $text-14;
+  line-height: 1.5;
+
+  code {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+    font: inherit;
+  }
+}
+
+.line {
+  display: block;
+  padding-inline: 1rem;
+  border-left: 2px solid transparent;
+}
+
+.request {
+  border-left-color: $request;
+}
+
+.response {
+  border-left-color: $response;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-top: 0.5rem;
+  color: $lichen;
+  font-size: $text-14;
+}

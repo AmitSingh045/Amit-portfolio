@@ -1,16 +1,28 @@
 precision highp float;
 
+#define COUNT 6
+
 uniform float uTime;
-uniform vec2 uMouse;
-uniform vec2 uResolution;
-uniform float uScrollProgress;
-uniform vec3 uColor1;
-uniform vec3 uColor2;
-uniform vec3 uColor3;
+uniform vec2 uPointer;      // -1 to 1 from the centre of the window
+uniform float uProgress;    // 0 to 1 across the page
+uniform vec2 uPoints[COUNT];
+uniform vec2 uWarpPoints[COUNT];
+uniform vec3 uColors[COUNT]; // the last one is the accent
+uniform vec3 uResponse;
+uniform float uWarp;
+uniform float uAccent;
+uniform float uGrain;
+uniform float uPhase;       // 0 request, 1 response
+uniform float uAspect;
+
+#ifdef SLAB
+uniform vec4 uRim;          // line colour, corner radius
+uniform vec3 uInk;
+uniform float uLight;       // how close the request is to this face
+uniform float uDim;
+#endif
 
 varying vec2 vUv;
-varying float vElevation;
-varying float vCursorInfluence;
 
 // ---------------------------------------------------------------------------
 // 3D Simplex Noise (Ashima / Stefan Gustavson)
@@ -86,78 +98,76 @@ float snoise(vec3 v) {
   return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
 }
 
-// 3-Octave Fractal Brownian Motion for domain warping
-float fbm(vec3 p) {
-  float value = 0.0;
-  float amplitude = 0.52;
-  float frequency = 1.0;
-  for (int i = 0; i < 3; i++) {
-    value += amplitude * snoise(p * frequency);
-    frequency *= 2.02;
-    amplitude *= 0.48;
-  }
-  return value;
-}
-
-// Subtle screen-space dither to prevent 8-bit dark gradient banding
+// Screen-space dither, stops dark tones from banding
 float interleavedGradientNoise(vec2 fragCoord) {
   vec3 magic = vec3(0.06711056, 0.00583715, 52.9829189);
   return fract(magic.z * fract(dot(fragCoord, magic.xy)));
 }
 
+vec2 drift(vec2 point, float i) {
+  float t = uTime * 0.18 + i * 1.7;
+  return point + 0.07 * vec2(sin(t), cos(t * 0.8 + uProgress * 3.0));
+}
+
+// Inverse-distance weight. High near the point, falls away smoothly.
+float weight(vec2 p, vec2 point) {
+  vec2 d = p - point;
+  return 1.0 / (pow(dot(d, d), 1.4) + 0.004);
+}
+
+// Each colour point has a partner. Space is pulled from one to the other.
+vec2 warp(vec2 p) {
+  vec2 offset = vec2(0.0);
+  float total = 0.0;
+  for (int i = 0; i < COUNT; i++) {
+    vec2 from = drift(uPoints[i], float(i));
+    float w = weight(p, from);
+    offset += w * (uWarpPoints[i] - from);
+    total += w;
+  }
+  return p + offset / total * uWarp;
+}
+
+vec3 blend(vec2 p, vec3 accent) {
+  vec3 color = vec3(0.0);
+  float total = 0.0;
+  for (int i = 0; i < COUNT; i++) {
+    bool last = i == COUNT - 1;
+    float w = weight(p, drift(uPoints[i], float(i))) * (last ? uAccent : 1.0);
+    color += w * (last ? accent : uColors[i]);
+    total += w;
+  }
+  return color / total;
+}
+
+#ifdef SLAB
+float roundedBox(vec2 p, float radius) {
+  vec2 q = abs(p) - 0.5 + radius;
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+}
+#endif
+
 void main() {
-  float aspect = uResolution.x / max(uResolution.y, 1.0);
-  vec2 st = vUv;
-  vec2 centered = (st - 0.5) * vec2(aspect, 1.0);
-  vec2 mouseCentered = (uMouse - 0.5) * vec2(aspect, 1.0);
+  vec2 p = vUv;
+  float n = snoise(vec3(vUv * vec2(uAspect, 1.0) * 1.3, uTime * 0.06 + uProgress));
+  p += 0.09 * vec2(n, -n) + uPointer * vec2(0.06, -0.06);
+  p = warp(p);
 
-  // Real-time cursor distortion vector field
-  vec2 toMouse = centered - mouseCentered;
-  float mouseDist = length(toMouse);
-  float mousePull = exp(-mouseDist * 2.6);
-  vec2 warpedPos = centered - normalize(toMouse + vec2(0.0001)) * mousePull * 0.22;
+  vec3 accent = mix(uColors[COUNT - 1], uResponse, uPhase);
+  vec3 color = blend(p, accent);
 
-  // Scroll-coupled drift & slow fluid time evolution
-  float t = uTime * 0.14;
-  float scrollPhase = uScrollProgress * 1.85;
+  #ifdef SLAB
+    // The request lights the face it is passing.
+    float d = length(vUv - 0.5);
+    color += accent * uLight * (0.55 * exp(-d * d * 60.0) + 0.16 * exp(-d * d * 9.0));
 
-  // Domain-warped 3D simplex fields
-  vec3 q = vec3(warpedPos * 1.15, t + scrollPhase * 0.45);
-  float warpA = fbm(q);
-  float warpB = fbm(vec3(warpedPos * 1.45 + vec2(warpA * 0.72, -warpA * 0.54), t * 1.2 + 3.1));
-  float ridge = fbm(vec3(warpedPos * 1.8 + vec2(warpB * 0.65), t * 0.85 - scrollPhase * 0.35));
+    float edge = roundedBox(vUv - 0.5, uRim.w);
+    float px = fwidth(edge);
+    float line = smoothstep(-2.2 * px, -1.2 * px, edge);
+    color = mix(color, uRim.rgb, line * 0.9);
+    color = mix(uInk, color, uDim);
+  #endif
 
-  // Normalize blend weights cleanly
-  float n1 = smoothstep(-0.55, 0.68, warpA);
-  float n2 = smoothstep(-0.42, 0.74, warpB);
-  float n3 = smoothstep(0.15, 0.88, ridge + mousePull * 0.35);
-
-  // Base Deep Obsidian (#050507)
-  vec3 obsidian = vec3(0.0196, 0.0196, 0.0275);
-
-  // Layered fluid mesh gradient synthesis
-  vec3 mesh = obsidian;
-  mesh = mix(mesh, uColor1 * 0.75, n1 * 0.52);
-  mesh = mix(mesh, uColor2 * 0.85, n2 * 0.42);
-  mesh += uColor3 * pow(n3, 2.2) * 0.42;
-
-  // Interactive cursor luminous caustic bloom + subtle chromatic rim
-  float cursorGlow = exp(-mouseDist * 3.8);
-  mesh += uColor2 * cursorGlow * 0.22;
-  mesh += uColor3 * exp(-abs(mouseDist - 0.16) * 18.0) * 0.09;
-
-  // Subtle ribbon contour lines inspired by NodeToy shader graphs
-  float contour = abs(fract((warpB + vElevation * 1.4) * 5.0) - 0.5);
-  float contourLine = 1.0 - smoothstep(0.0, 0.045, contour);
-  mesh += mix(uColor2, uColor3, 0.5) * contourLine * (0.045 + vCursorInfluence * 0.08);
-
-  // Edge vignette to keep peripheral chrome grounded in obsidian
-  float vignette = smoothstep(1.38, 0.24, length(centered * vec2(0.75, 0.92)));
-  vec3 finalColor = mix(obsidian, mesh, vignette * 0.88 + 0.12);
-
-  // Subtle luminance compression & dithering
-  finalColor = clamp(finalColor, 0.0, 0.88);
-  finalColor += (interleavedGradientNoise(gl_FragCoord.xy) - 0.5) / 255.0;
-
-  gl_FragColor = vec4(finalColor, 1.0);
+  color += (interleavedGradientNoise(gl_FragCoord.xy) - 0.5) * uGrain / 255.0;
+  gl_FragColor = vec4(color, 1.0);
 }

@@ -1,0 +1,91 @@
+@use "../../styles/tokens" as *;
+@use "../../styles/mixins" as *;
+
+.skills {
+  @include container;
+  padding-block: $nav-height $section;
+}
+
+.title {
+  @include display;
+  font-size: $text-44;
+}
+
+.layout {
+  @include grid;
+  margin-top: 2.5rem;
+}
+
+.list {
+  @include from(1024px) {
+    grid-column: 1 / span 8;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid $edge;
+  color: $lichen;
+
+  &:last-child {
+    border-bottom: 1px solid $edge;
+  }
+
+  @include from(768px) {
+    grid-template-columns: minmax(0, 1fr) 10rem;
+  }
+}
+
+.name {
+  color: $bone;
+  font-size: clamp(1.875rem, 4vw, 2.75rem);
+  font-stretch: 110%;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.used:empty {
+  display: none;
+}
+
+.aside {
+  display: none;
+
+  @include from(1024px) {
+    display: block;
+    grid-column: 10 / span 3;
+  }
+}
+
+.anchor {
+  position: sticky;
+  top: 25vh;
+  height: 20rem;
+}
+
+.lines {
+  margin-top: 2.5rem;
+
+  > div {
+    display: grid;
+    gap: 0 1.5rem;
+    padding-block: 0.5rem;
+
+    @include from(768px) {
+      grid-template-columns: 13rem minmax(0, 1fr);
+    }
+  }
+
+  dt {
+    color: $lichen;
+  }
+
+  dd::first-letter {
+    text-transform: uppercase;
+  }
+}

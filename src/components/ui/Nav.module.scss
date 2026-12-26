@@ -1,0 +1,68 @@
+@use "../../styles/tokens" as *;
+@use "../../styles/mixins" as *;
+
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: $z-nav;
+  background: color-mix(in srgb, $ink 82%, transparent);
+  backdrop-filter: blur(12px);
+  transition: transform 260ms $ease;
+
+  &[data-hidden]:not(:focus-within) {
+    transform: translateY(-100%);
+  }
+}
+
+.nav {
+  @include container;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: $nav-height;
+}
+
+.name,
+.link,
+.menuButton {
+  @include tap-target;
+  text-decoration: none;
+}
+
+.name {
+  font-weight: 600;
+  font-stretch: 110%;
+}
+
+.links {
+  display: none;
+  gap: 2rem;
+
+  @include from(768px) {
+    display: flex;
+  }
+}
+
+.link {
+  color: $lichen;
+  transition: color $ui $ease;
+
+  &:hover {
+    color: $bone;
+  }
+}
+
+.cv {
+  padding-left: 2rem;
+  border-left: 1px solid $edge;
+}
+
+.menuButton {
+  padding: 0 1rem;
+  border: 1px solid $lichen;
+  border-radius: $radius-control;
+
+  @include from(768px) {
+    display: none;
+  }
+}

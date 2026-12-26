@@ -1,0 +1,195 @@
+@use "../../styles/tokens" as *;
+@use "../../styles/mixins" as *;
+
+// Five 44px titles and the four hairlines between them.
+$titles: 224px;
+$panel-gap: clamp(0.75rem, 2.5vh, 1.5rem);
+
+.section {
+  padding-block: $section 0;
+
+  @include pinned {
+    padding-block: 0;
+  }
+}
+
+.stage {
+  @include container;
+
+  @include pinned {
+    @include grid;
+    align-items: center;
+    height: 100vh;
+    padding-block: clamp(3.5rem, 11vh, 6rem) 1rem;
+  }
+}
+
+.copy {
+  @include pinned {
+    grid-column: 1 / span 6;
+  }
+}
+
+.title {
+  @include display;
+  font-size: $text-44;
+
+  @include pinned {
+    @media (max-height: 700px) {
+      font-size: $text-30;
+    }
+  }
+}
+
+.intro {
+  max-width: 34rem;
+  margin-top: 1rem;
+  color: $lichen;
+  font-size: $text-18;
+
+  @include pinned {
+    display: none;
+  }
+}
+
+.steps {
+  margin-top: 1.5rem;
+
+  // The five titles stay put and the panel below them changes, so moving
+  // between steps never shifts the layout.
+  @include pinned {
+    position: relative;
+    height: calc(#{$titles} + #{$panel-gap} + 17rem);
+    margin-top: clamp(0.5rem, 2.5vh, 2rem);
+  }
+}
+
+.step {
+  padding-block: 2.5rem;
+
+  & + & {
+    border-top: 1px solid $edge;
+  }
+
+  @include from(768px) {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  @include pinned {
+    display: block;
+    padding-block: 0;
+  }
+}
+
+.flat {
+  width: 12rem;
+  height: 9rem;
+  margin-bottom: 1.25rem;
+
+  @include from(768px) {
+    width: 100%;
+    height: 11rem;
+  }
+
+  @include pinned {
+    display: none;
+  }
+}
+
+.words {
+  min-width: 0;
+}
+
+.stepTitle {
+  font-size: $text-22;
+  font-weight: 600;
+  line-height: 1.25;
+
+  > * {
+    display: flex;
+    align-items: baseline;
+    gap: 0.875rem;
+    text-align: left;
+  }
+
+  @include pinned {
+    font-size: $text-18;
+
+    > * {
+      width: 100%;
+      min-height: 44px;
+      align-items: center;
+      color: $lichen;
+      transition: color $ui $ease;
+    }
+
+    button:hover {
+      color: $bone;
+    }
+  }
+}
+
+.number {
+  flex: none;
+  width: 1ch;
+  color: $request;
+  font-variant-numeric: tabular-nums;
+
+  .step[data-last] & {
+    color: $response;
+  }
+
+  @include pinned {
+    .step:not([data-active]) & {
+      color: inherit;
+    }
+  }
+}
+
+.step[data-active] .stepTitle > * {
+  @include pinned {
+    color: $bone;
+  }
+}
+
+.panel {
+  margin-top: 0.75rem;
+
+  @include pinned {
+    position: absolute;
+    top: calc(#{$titles} + #{$panel-gap});
+    left: 0;
+    right: 0;
+    margin-top: 0;
+    opacity: 0;
+    visibility: hidden;
+
+    .step[data-active] & {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity $ui $ease;
+    }
+  }
+}
+
+.body {
+  max-width: 65ch;
+  margin-bottom: 1rem;
+  color: $lichen;
+
+  @include pinned {
+    margin-bottom: 0.75rem;
+  }
+}
+
+.anchor {
+  display: none;
+
+  @include pinned {
+    display: block;
+    grid-column: 8 / span 5;
+    height: min(78vh, 46rem);
+  }
+}

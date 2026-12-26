@@ -1,0 +1,45 @@
+// Design tokens. The hex values live here once, as SCSS variables, and are
+// exposed as CSS custom properties in globals.scss.
+
+// Colour. Orange is something going out, mint is something coming back.
+$ink: #0b0f0e;
+$slab: #141a18;
+$edge: #2b3632;
+$bone: #ece8df;
+$lichen: #9da8a1;
+$request: #ff8a4c;
+$response: #8fd6c2;
+
+// Type scale. Nothing below 14px.
+$text-14: 0.875rem;
+$text-16: 1rem;
+$text-18: 1.125rem;
+$text-22: 1.375rem;
+$text-30: 1.875rem;
+$text-44: 2.75rem;
+$text-display: clamp(2.75rem, 7.5vw, 7rem);
+
+$font-sans: var(--font-archivo), system-ui, sans-serif;
+$font-mono: var(--font-mono), ui-monospace, monospace;
+
+// Shape
+$radius-control: 4px;
+$radius-panel: 12px;
+
+// Layout
+$container: 1360px;
+$margin: clamp(1.25rem, 4vw, 4rem);
+$gap: clamp(1rem, 2vw, 2rem);
+$section: clamp(6rem, 12vw, 11rem);
+$nav-height: 4.5rem;
+
+// Motion
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$ui: 220ms;
+
+// Layers
+$z-canvas: 0;
+$z-content: 1;
+$z-nav: 20;
+$z-menu: 30;
+$z-skip: 40;

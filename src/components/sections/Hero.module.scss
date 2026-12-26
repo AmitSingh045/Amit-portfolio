@@ -1,0 +1,94 @@
+@use "../../styles/tokens" as *;
+@use "../../styles/mixins" as *;
+
+.hero {
+  overflow-x: clip;
+}
+
+.grid {
+  @include container;
+  @include grid;
+  align-items: center;
+  min-height: 100svh;
+  padding-top: calc(#{$nav-height} + 1.5rem);
+  padding-bottom: 2rem;
+}
+
+.text {
+  position: relative;
+
+  @include from(1024px) {
+    grid-column: 1 / span 8;
+    grid-row: 1;
+  }
+}
+
+.title {
+  @include display;
+  font-size: $text-display;
+
+  // Four lines, the copy and the buttons have to fit a 768px tall laptop.
+  @include from(1024px) {
+    font-size: min(#{$text-display}, 13.5svh);
+  }
+}
+
+.mask {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.05em;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+  white-space: nowrap;
+}
+
+.line {
+  display: inline-block;
+
+  // CSS rather than GSAP, so it starts with the first paint and does not
+  // wait for JavaScript.
+  @include motion-ok {
+    animation: rise 800ms $ease calc(var(--i) * 70ms) backwards;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(110%);
+    font-stretch: 75%;
+  }
+}
+
+.intro {
+  max-width: 34rem;
+  margin-top: 1.75rem;
+  font-size: $text-18;
+  color: $lichen;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-top: 1.75rem;
+}
+
+.email {
+  @include link;
+  @include tap-target;
+}
+
+.stack {
+  height: 45vh;
+  height: 45svh;
+  margin-top: 2rem;
+
+  @include from(1024px) {
+    grid-column: 8 / span 5;
+    grid-row: 1;
+    height: min(74svh, 44rem);
+    margin-top: 0;
+    margin-right: calc(-1 * #{$margin} - 2vw);
+  }
+}

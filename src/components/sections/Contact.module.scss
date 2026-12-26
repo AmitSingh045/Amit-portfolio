@@ -1,0 +1,91 @@
+@use "../../styles/tokens" as *;
+@use "../../styles/mixins" as *;
+
+.contact {
+  padding-top: $section;
+  overflow-x: clip;
+}
+
+.inner {
+  @include container;
+}
+
+.title {
+  @include display;
+  max-width: 17ch;
+  font-size: clamp(2.75rem, 6vw, 5.5rem);
+}
+
+.email {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2.5rem;
+  margin-top: 1.5rem;
+}
+
+.links {
+  display: flex;
+  gap: 1.75rem;
+
+  a {
+    @include link;
+    @include tap-target;
+  }
+}
+
+.closing {
+  margin-top: 4rem;
+  padding-inline: $margin;
+}
+
+.stack {
+  width: min(20rem, 70vw);
+  // The proportions of the closed stack, so it stands on the letters.
+  aspect-ratio: 1.09;
+  margin-inline: auto;
+
+  @include from(1024px) {
+    width: 24rem;
+    margin-right: 12%;
+  }
+}
+
+.name {
+  // Seen through the letters until the canvas takes over, and without WebGL.
+  background: linear-gradient(100deg, color-mix(in srgb, $response 45%, $ink), $response 45%, color-mix(in srgb, $response 45%, $ink));
+  padding-bottom: 1px;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: $font-sans;
+    font-stretch: 120%;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    overflow: visible;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  @include from(768px) {
+    .wide {
+      display: block;
+    }
+
+    .tall {
+      display: none;
+    }
+  }
+
+  :global(html[data-canvas="ready"]) & {
+    background: none;
+  }
+}
