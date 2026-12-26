@@ -6,6 +6,7 @@ import { PlaneGeometry, ShaderMaterial, Vector3, type Mesh } from "three";
 import fragment from "@/shaders/swing.frag";
 import vertex from "@/shaders/swing.vert";
 import { route } from "@/lib/route";
+import { universe } from "@/lib/universe";
 import { shared } from "./uniforms";
 
 /** The thread the spider fires at the next tower, which the camera swings on. */
@@ -42,7 +43,7 @@ export default function SwingThread() {
 
   useFrame(({ camera }) => {
     if (!mesh.current) return;
-    mesh.current.visible = route.active && route.reach > 0;
+    mesh.current.visible = route.active && route.reach > 0 && !universe.covered;
     if (!mesh.current.visible) return;
     const { uFrom, uTo, uReach, uTension, uShow } = material.uniforms;
     const { x, y, z } = shared.uSpider.value;

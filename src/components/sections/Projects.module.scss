@@ -242,10 +242,33 @@
   color: $mist;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 1rem;
+}
+
+.enter {
+  @include tap-target;
+  padding: 0 1.25rem;
+  background: $blood;
+  color: #fff;
+  border-radius: $radius;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color $ui $ease;
+
+  @media (hover: hover) {
+    &:hover {
+      background: #{color.mix($blood, $night, 84%)};
+    }
+  }
+}
+
 .code {
   @include link;
   @include tap-target;
-  margin-top: 0.25rem;
 }
 
 // One screenshot at full size, in front of everything.

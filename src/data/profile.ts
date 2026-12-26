@@ -46,6 +46,12 @@ export const copy = {
   projects: {
     title: "Four apps, built from the inside out",
     note: "The screens are real. The names and amounts in them are made up.",
+    enter: "Step inside",
+    back: "Back to the city",
+    next: "Next",
+    previous: "Previous",
+    more: "More projects",
+    demo: "Try it",
     code: "View code",
     enlarge: "Enlarge",
     close: "Close",

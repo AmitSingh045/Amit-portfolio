@@ -119,16 +119,17 @@ const poses: [Pose, Pose] = [
 const before = new Vector3();
 const UP = new Vector3(0, 1, 0);
 
+/** The page has changed, so its layout has to be read again. */
+export function pageChanged() {
+  stale = true;
+}
+
 /** Watches the layout. Returns the way to stop. */
 export function followRoute(): () => void {
-  section = document.querySelector<HTMLElement>("[data-route]");
   stale = true;
-  const mark = () => {
-    stale = true;
-  };
+  const mark = pageChanged;
   const observer = new ResizeObserver(mark);
   observer.observe(document.body);
-  if (section) observer.observe(section);
   window.addEventListener("resize", mark);
   return () => {
     observer.disconnect();
@@ -141,8 +142,12 @@ export function followRoute(): () => void {
 const stopYaw = (side: number) => -side * 0.05;
 
 function measure(view: { width: number; height: number }) {
-  if (!section) return;
   stale = false;
+  if (!section?.isConnected) section = document.querySelector<HTMLElement>("[data-route]");
+  if (!section) {
+    Object.assign(route, { stops: [], first: 0, last: -1, current: 0 });
+    return;
+  }
   windowHeight = window.innerHeight;
   const scroll = window.scrollY;
   const area = section.getBoundingClientRect();

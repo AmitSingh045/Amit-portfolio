@@ -8,12 +8,16 @@ import streetFragment from "@/shaders/street.frag";
 import streetVertex from "@/shaders/street.vert";
 import type { Quality } from "@/lib/quality";
 import { GROUND, route } from "@/lib/route";
+import { universe } from "@/lib/universe";
 import { random } from "@/lib/web";
 import { cityBlocks, cityMaterial } from "./cityModel";
 import Panels from "./Panels";
 import Rain from "./Rain";
 import Sky from "./Sky";
 import { shared } from "./uniforms";
+
+/** The streets alone, for the universes to print in their own way. */
+export const scenery: { current: Group | null } = { current: null };
 
 /** Half the width of the avenue the camera flies along. */
 const AVENUE = 23;
@@ -106,7 +110,7 @@ export default function ProjectCity({ quality }: { quality: Quality }) {
   );
 
   useFrame(() => {
-    if (group.current) group.current.visible = route.active;
+    if (group.current) group.current.visible = route.active && !universe.covered;
     if (placed.current === route.version) return;
     placed.current = route.version;
     const matrix = new Matrix4();
@@ -124,13 +128,15 @@ export default function ProjectCity({ quality }: { quality: Quality }) {
 
   return (
     <group ref={group} visible={false}>
-      <Sky />
-      <group position-y={GROUND}>
-        <primitive object={city.blocks} dispose={null} />
-        <primitive object={city.towers} dispose={null} />
-        <primitive object={city.blocksBelow} dispose={null} />
-        <primitive object={city.towersBelow} dispose={null} />
-        <mesh geometry={city.ground} material={city.street} frustumCulled={false} renderOrder={6} />
+      <group ref={scenery}>
+        <Sky />
+        <group position-y={GROUND}>
+          <primitive object={city.blocks} dispose={null} />
+          <primitive object={city.towers} dispose={null} />
+          <primitive object={city.blocksBelow} dispose={null} />
+          <primitive object={city.towersBelow} dispose={null} />
+          <mesh geometry={city.ground} material={city.street} frustumCulled={false} renderOrder={6} />
+        </group>
       </group>
       <Panels large={quality.largeShots} />
       <Rain count={quality.rain} />

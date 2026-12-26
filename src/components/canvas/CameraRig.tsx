@@ -2,13 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { MathUtils, type PerspectiveCamera } from "three";
+import { MathUtils, Vector3, type PerspectiveCamera } from "three";
 import { FIELD, followRoute, route, travel } from "@/lib/route";
 import { stage } from "@/lib/stage";
+import { universe } from "@/lib/universe";
 import { shared } from "./uniforms";
 
 const PITCH = -0.13;
 const DROP = 11;
+const middle = new Vector3();
 
 /**
  * Moves the camera and the uniforms everything shares. Mounted first, so the
@@ -34,6 +36,13 @@ export default function CameraRig() {
       camera.position.copy(route.camera);
       camera.position.x += leanX * 0.45;
       camera.position.y += leanY * 0.25;
+      // Through the paper, towards the billboard that is tearing.
+      const board = universe.tear > 0 && route.stops.find(({ slug }) => slug === universe.board)?.spots[0];
+      if (board) {
+        const { x, y, z } = board.top;
+        middle.set(x, y - board.height / 2, z);
+        camera.position.lerp(middle, 0.55 * universe.tear * universe.tear);
+      }
       camera.rotation.set(route.pitch + leanY * 0.006, route.yaw - leanX * 0.012, route.roll);
     } else {
       // Scrolling lets the camera sink towards the city.

@@ -1,0 +1,152 @@
+@use "controls" as *;
+@use "../../styles/tokens" as *;
+@use "../../styles/mixins" as *;
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.search {
+  flex: 1 1 12rem;
+
+  input {
+    @include field;
+  }
+}
+
+.filters {
+  display: flex;
+  border: 0;
+
+  label {
+    position: relative;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  span {
+    display: grid;
+    place-items: center;
+    min-width: 48px;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border-radius: $radius;
+    color: $mist;
+  }
+
+  input:checked + span {
+    background: $silk;
+    color: $night;
+    font-weight: 600;
+  }
+
+  input:focus-visible + span {
+    outline: 2px solid $volt;
+    outline-offset: 2px;
+  }
+}
+
+// A printed page: two panels in a row, wide and narrow taking turns.
+.panels {
+  position: relative;
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 1rem;
+
+  @include from(480px) {
+    grid-template-columns: repeat(12, 1fr);
+  }
+}
+
+.panel {
+  background: $silk;
+  color: $night;
+  color-scheme: light;
+  border: 3px solid $silk;
+
+  @include from(480px) {
+    grid-column: span 7;
+
+    &:nth-child(4n + 2),
+    &:nth-child(4n + 3) {
+      grid-column: span 5;
+    }
+  }
+
+  label {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.125rem 0.75rem;
+    min-height: 6.25rem;
+    padding: 0.75rem;
+    cursor: pointer;
+  }
+
+  input {
+    width: 1.5rem;
+    height: 1.5rem;
+    accent-color: $night;
+  }
+
+  &[data-priority="High"] {
+    background-image: radial-gradient($blood 28%, transparent 32%);
+    background-size: 9px 9px;
+    background-position: 0 0;
+    background-repeat: repeat-x;
+    background-position-y: bottom;
+  }
+
+  &[data-done] {
+    background: $night;
+    background-image: none;
+    color-scheme: dark;
+    color: $mist;
+    border-color: $line;
+
+    .title {
+      text-decoration: line-through;
+      font-stretch: 80%;
+    }
+
+    .priority {
+      color: $mist;
+    }
+  }
+
+  &:focus-within:has(:focus-visible) {
+    outline: 2px solid $volt;
+    outline-offset: 2px;
+  }
+
+  input:focus-visible {
+    outline: none;
+  }
+}
+
+.title {
+  @include display(105%);
+  font-size: $text-22;
+  line-height: 1.05;
+}
+
+.priority {
+  grid-column: 2;
+  align-self: end;
+  font-weight: 600;
+}
+
+.clear {
+  @include text-button;
+}
+
+.count {
+  margin-top: 0.75rem;
+  color: $mist;
+}

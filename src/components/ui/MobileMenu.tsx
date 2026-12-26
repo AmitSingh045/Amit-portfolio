@@ -5,6 +5,7 @@ import { AnimatePresence, m } from "framer-motion";
 import { copy, navLinks, profile } from "@/data/profile";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
 import WebArt from "@/components/art/WebArt";
+import ChapterLink from "./ChapterLink";
 import styles from "./MobileMenu.module.scss";
 
 interface Props {
@@ -77,9 +78,9 @@ export default function MobileMenu({ open, onClose }: Props) {
           <ul className={styles.links}>
             {[...navLinks, { label: copy.contact.cv, href: profile.cv }].map((link) => (
               <li key={link.href}>
-                <a href={link.href} className={styles.link} onClick={onClose}>
+                <ChapterLink href={link.href} className={styles.link} onClick={onClose}>
                   {link.label}
-                </a>
+                </ChapterLink>
               </li>
             ))}
           </ul>

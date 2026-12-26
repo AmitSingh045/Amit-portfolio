@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { copy } from "@/data/profile";
 import { projects } from "@/data/projects";
 import ProjectArt from "@/components/art/ProjectArt";
+import TearLink from "@/components/project/TearLink";
 import styles from "./Projects.module.scss";
 import Shots, { type ShotFile } from "./Shots";
 
@@ -60,12 +61,18 @@ export default function Projects() {
                 </ul>
               )}
               <p className={styles.stack}>{project.stack.join(", ")}</p>
+              <div className={styles.actions}>
+              <TearLink slug={project.slug} className={styles.enter}>
+                {copy.projects.enter}
+                <span className="visually-hidden">, {project.name}</span>
+              </TearLink>
               {project.repo && (
                 <a className={styles.code} href={project.repo}>
                   {copy.projects.code}
                   <span className="visually-hidden">, {project.name}</span>
                 </a>
               )}
+              </div>
             </div>
           </div>
         </article>

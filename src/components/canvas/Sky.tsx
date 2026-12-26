@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { useFrame } from "@react-three/fiber";
-import { MathUtils, PerspectiveCamera, ShaderMaterial } from "three";
+import { MathUtils, ShaderMaterial, type Camera, type PerspectiveCamera, type WebGLRenderer } from "three";
 import noise from "@/shaders/noise.glsl";
 import fragment from "@/shaders/sky.frag";
 import vertex from "@/shaders/sky.vert";
@@ -22,14 +21,16 @@ export default function Sky() {
   );
   useEffect(() => () => material.dispose(), [material]);
 
-  useFrame(({ camera, size }) => {
-    const { fov } = camera as PerspectiveCamera;
+  // Asked for each picture it is part of, since not all use the same camera.
+  const meet = (_: WebGLRenderer, __: unknown, camera: Camera) => {
+    const { fov, aspect } = camera as PerspectiveCamera;
     material.uniforms.uHorizon.value = Math.tan(-camera.rotation.x) / Math.tan(MathUtils.degToRad(fov / 2));
-    material.uniforms.uAspect.value = size.width / size.height;
-  });
+    material.uniforms.uAspect.value = aspect;
+    material.uniformsNeedUpdate = true;
+  };
 
   return (
-    <mesh material={material} frustumCulled={false} renderOrder={5}>
+    <mesh onBeforeRender={meet} material={material} frustumCulled={false} renderOrder={5}>
       <planeGeometry args={[2, 2]} />
     </mesh>
   );

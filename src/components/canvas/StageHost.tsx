@@ -2,6 +2,7 @@
 
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { hasWebGL } from "@/lib/quality";
 import styles from "./StageHost.module.scss";
@@ -37,6 +38,7 @@ function forget() {
 export default function StageHost() {
   const reduced = useReducedMotion();
   const [allowed, setAllowed] = useState(false);
+  const home = usePathname() === "/";
 
   useEffect(() => {
     const start = () => {
@@ -69,7 +71,7 @@ export default function StageHost() {
   return (
     <div className={styles.canvas} aria-hidden="true">
       <Boundary onError={onLost}>
-        <Scene onReady={onReady} onLost={onLost} />
+        <Scene home={home} onReady={onReady} onLost={onLost} />
       </Boundary>
     </div>
   );

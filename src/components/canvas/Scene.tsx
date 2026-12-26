@@ -2,17 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { advance, Canvas, useFrame, useThree } from "@react-three/fiber";
-import {
-  WebGLRenderTarget,
-  type Camera,
-  type Group,
-  type Object3D,
-  type Scene as ThreeScene,
-  type WebGLRenderer,
-} from "three";
+import type { Group } from "three";
 import { gsap } from "@/lib/gsap";
 import { lowerTier, pickTier, qualities, type Tier } from "@/lib/quality";
+import { pageChanged } from "@/lib/route";
 import { listenToVisitor, stage } from "@/lib/stage";
+import { universe } from "@/lib/universe";
 import CameraRig from "./CameraRig";
 import Curtain from "./Curtain";
 import City from "./City";
@@ -21,13 +16,17 @@ import LivingWeb from "./LivingWeb";
 import NameWeave from "./NameWeave";
 import PortraitPlate from "./PortraitPlate";
 import ProjectCity from "./ProjectCity";
+import { rehearse } from "./rehearse";
 import Rain from "./Rain";
 import Sense from "./Sense";
 import Sky from "./Sky";
 import SpiderActor from "./SpiderActor";
 import SwingThread from "./SwingThread";
+import Universes from "./Universes";
 
 interface Props {
+  /** The page with the hero and the city, not one of the universes. */
+  home: boolean;
   onReady: () => void;
   onLost: () => void;
 }
@@ -36,24 +35,9 @@ interface Props {
 function HeroWorld({ children }: { children: ReactNode }) {
   const group = useRef<Group>(null);
   useFrame(() => {
-    if (group.current) group.current.visible = stage.hero < 1;
+    if (group.current) group.current.visible = stage.hero < 1 && !universe.covered;
   });
   return <group ref={group}>{children}</group>;
-}
-
-/** Draws everything once, hidden chapters too, onto a picture nobody sees. */
-function rehearse(gl: WebGLRenderer, scene: ThreeScene, camera: Camera) {
-  const hidden: Object3D[] = [];
-  scene.traverse((object) => {
-    if (!object.visible) hidden.push(object);
-  });
-  const unseen = new WebGLRenderTarget(4, 4);
-  hidden.forEach((object) => (object.visible = true));
-  gl.setRenderTarget(unseen);
-  gl.render(scene, camera);
-  gl.setRenderTarget(null);
-  hidden.forEach((object) => (object.visible = false));
-  unseen.dispose();
 }
 
 /**
@@ -90,7 +74,7 @@ const PATIENCE = 2;
  * Rendering is driven by gsap.ticker, after Lenis and ScrollTrigger have run,
  * so the scene never trails the page by a frame.
  */
-export default function Scene({ onReady, onLost }: Props) {
+export default function Scene({ home, onReady, onLost }: Props) {
   const [tier, setTier] = useState<Tier>(pickTier);
   const quality = qualities[tier];
   const built = useRef(false);
@@ -99,6 +83,10 @@ export default function Scene({ onReady, onLost }: Props) {
   }, []);
 
   useEffect(() => listenToVisitor(), []);
+  useEffect(() => {
+    pageChanged();
+    stage.look();
+  }, [home]);
 
   useEffect(() => {
     let frames = 0;
@@ -147,13 +135,14 @@ export default function Scene({ onReady, onLost }: Props) {
         <City columns={quality.buildings} />
         <Rain count={quality.rain} />
         <LivingWeb key={tier} quality={quality} />
-        <NameWeave />
+        {home && <NameWeave />}
         <Curtain />
       </HeroWorld>
       <ProjectCity quality={quality} />
       <Sense />
+      <Universes quality={quality} />
       <Glass>
-        <PortraitPlate />
+        {home && <PortraitPlate />}
         <SpiderActor />
       </Glass>
       <SwingThread />

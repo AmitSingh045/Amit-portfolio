@@ -42,6 +42,8 @@ export const stage = {
   awake: true,
   /** The visitor skipped the opening, so nothing should keep them waiting. */
   hurry: false,
+  /** Reads the scroll position again, after a page change. */
+  look: () => {},
 };
 
 const MAX_PULSES = 4;
@@ -115,18 +117,21 @@ export function listenToVisitor(): () => void {
   document.documentElement.addEventListener("pointerleave", rest, options);
 
   const onScroll = () => {
-    const hero = document.getElementById("top")?.offsetHeight ?? window.innerHeight;
+    const hero = document.getElementById("top")?.offsetHeight;
     const end = document.documentElement.scrollHeight - window.innerHeight;
     stage.scroll = window.scrollY;
-    stage.hero = Math.min(1, Math.max(0, window.scrollY / hero));
+    // Pages without a hero never show it.
+    stage.hero = hero ? Math.min(1, Math.max(0, window.scrollY / hero)) : 1;
     stage.progress = end > 0 ? Math.min(1, Math.max(0, window.scrollY / end)) : 0;
   };
   onScroll();
+  stage.look = onScroll;
   window.addEventListener("scroll", onScroll, options);
   window.addEventListener("resize", onScroll, options);
 
   return () => {
     stop.abort();
+    stage.look = () => {};
     rest();
     stage.plucks.length = stage.taps.length = stage.pulses.length = 0;
   };

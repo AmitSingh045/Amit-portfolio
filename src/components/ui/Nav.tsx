@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { copy, navLinks, profile } from "@/data/profile";
+import ChapterLink from "./ChapterLink";
 import MobileMenu from "./MobileMenu";
 import styles from "./Nav.module.scss";
 
@@ -28,18 +29,18 @@ export default function Nav() {
     <>
       <header ref={headerRef} className={styles.header}>
         <nav className={styles.nav} aria-label="Main">
-          <a href="#top" className={styles.name}>
+          <ChapterLink href="#top" className={styles.name}>
             {profile.name}
-          </a>
+          </ChapterLink>
           <a href={`mailto:${profile.email}`} className={styles.email}>
             {profile.email}
           </a>
           <ul className={styles.links}>
             {navLinks.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className={styles.link}>
+                <ChapterLink href={link.href} className={styles.link}>
                   {link.label}
-                </a>
+                </ChapterLink>
               </li>
             ))}
             <li>

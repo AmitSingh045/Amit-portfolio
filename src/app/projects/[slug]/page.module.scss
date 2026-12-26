@@ -1,0 +1,181 @@
+@use "sass:color";
+@use "../../../styles/tokens" as *;
+@use "../../../styles/mixins" as *;
+
+.page {
+  @include container;
+  @include grid;
+  position: relative;
+  row-gap: 1.5rem;
+  align-items: start;
+  padding-top: calc(#{$nav-height} + 1rem);
+  padding-bottom: 4rem;
+
+  &:focus {
+    outline: none;
+  }
+
+  // Over the canvas, which prints the universe behind them.
+  > * {
+    position: relative;
+    z-index: $z-content;
+  }
+
+  :global(html[data-canvas="ready"]) & > * {
+    animation: arrive 380ms $ease;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+// The still of the universe, for when the scene is not there.
+.art {
+  position: fixed !important;
+  inset: 0;
+  z-index: 0 !important;
+  opacity: 0.4;
+  pointer-events: none;
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  :global(html[data-canvas="ready"]) & {
+    display: none;
+  }
+}
+
+.head,
+.demo,
+.facts {
+  padding: clamp(1.25rem, 2.4vw, 2.25rem);
+  background: color.change($night, $alpha: 0.94);
+}
+
+.head {
+  @include cut-corners;
+  padding-top: 0.75rem;
+
+  @include from(1024px) {
+    grid-column: 1 / span 4;
+  }
+}
+
+.back,
+.code {
+  @include link;
+  @include tap-target;
+}
+
+.name {
+  @include display(115%);
+  margin-top: 0.5rem;
+  font-size: clamp(2.375rem, 3.2vw, 3.5rem);
+  overflow-wrap: break-word;
+}
+
+.summary {
+  margin-top: 1rem;
+  font-size: $text-18;
+  line-height: 1.45;
+}
+
+.demo {
+  @include cut-corners;
+
+  @include from(1024px) {
+    grid-column: 5 / -1;
+    grid-row: 1 / span 2;
+  }
+}
+
+.try {
+  @include display(105%);
+  margin-bottom: 1.25rem;
+  font-size: $text-30;
+}
+
+.caption {
+  margin-top: 1.25rem;
+  color: $mist;
+}
+
+.facts {
+  @include cut-corners;
+
+  @include from(1024px) {
+    grid-column: 1 / span 4;
+  }
+
+  li {
+    padding-block: 0.5rem;
+    border-bottom: 1px solid $line;
+  }
+
+  ul + .stack {
+    margin-top: 0.75rem;
+  }
+}
+
+.stack {
+  color: $mist;
+}
+
+// The demo changes sides, as the billboards do in the city.
+.page[data-look="decision-app"],
+.page[data-look="django-blog"] {
+  @include from(1024px) {
+    .demo {
+      grid-column: 1 / span 8;
+    }
+
+    .head,
+    .facts {
+      grid-column: 9 / -1;
+    }
+  }
+}
+
+.more {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+
+  @include from(1024px) {
+    grid-column: 1 / -1;
+  }
+
+  a {
+    display: grid;
+    min-height: 44px;
+    padding: 0.875rem 1.25rem;
+    background: $night;
+    border: 1px solid $line;
+    border-radius: $radius;
+    color: $mist;
+    text-decoration: none;
+    transition: border-color $ui $ease;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: $volt;
+      }
+    }
+
+    &:last-child {
+      text-align: right;
+    }
+  }
+
+  strong {
+    @include display(100%);
+    color: $silk;
+    font-size: $text-22;
+    line-height: 1.1;
+  }
+}
