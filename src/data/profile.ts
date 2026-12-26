@@ -42,6 +42,7 @@ export const copy = {
   chapters: "Chapters",
   baby: { label: "A tiny spider is hiding here", hello: "hi" },
   spider: { rest: "Let the spider rest", wake: "Wake the spider" },
+  lost: { title: "This thread leads nowhere", text: "The page you were looking for is not here.", back: "Back to the start" },
   menu: { open: "Menu", close: "Close" },
   hero: { primary: "See my projects", secondary: "Download CV" },
   projects: {

@@ -10,6 +10,7 @@ import Nav from "@/components/ui/Nav";
 import { demoCaption } from "@/data/demos";
 import { copy, profile } from "@/data/profile";
 import { projects } from "@/data/projects";
+import { siteUrl } from "@/lib/site";
 import styles from "./page.module.scss";
 
 interface Props {
@@ -41,8 +42,20 @@ export default async function ProjectPage({ params }: Props) {
   const next = projects[(index + 1) % projects.length];
   const previous = projects[(index + projects.length - 1) % projects.length];
 
+  const data = {
+    "@context": "https://schema.org",
+    "@type": project.repo ? "SoftwareSourceCode" : "CreativeWork",
+    name: project.name,
+    description: project.summary,
+    url: `${siteUrl}/projects/${slug}`,
+    author: { "@type": "Person", name: profile.name, url: siteUrl },
+    keywords: project.stack.join(", "),
+    ...(project.repo && { codeRepository: project.repo, programmingLanguage: "Python" }),
+  };
+
   return (
     <MotionProvider>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
       <Nav />
       <main id="main" tabIndex={-1} className={styles.page} data-look={project.slug}>
         <Arrival slug={project.slug} />

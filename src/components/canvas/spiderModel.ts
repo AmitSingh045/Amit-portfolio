@@ -66,6 +66,7 @@ export function buildSpider() {
   const uniforms = {
     ...shared,
     uLit: { value: 1 },
+    uBright: { value: 1 },
     uUnit: { value: 1 },
     uShutter: { value: 1 },
     uGlow: { value: 1 },

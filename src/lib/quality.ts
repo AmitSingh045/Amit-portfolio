@@ -34,6 +34,8 @@ export const lowerTier: Record<Tier, Tier | null> = { high: "medium", medium: "l
 export function pickTier(): Tier {
   const { hardwareConcurrency: cores = 4 } = navigator;
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+  // Asked to be careful with data: the small pictures are enough.
+  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return "low";
   if (window.matchMedia("(pointer: coarse), (max-width: 767px)").matches) return "low";
   return cores <= 4 || memory <= 4 ? "medium" : "high";
 }

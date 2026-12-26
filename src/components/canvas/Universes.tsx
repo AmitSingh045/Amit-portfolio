@@ -17,6 +17,7 @@ import {
 } from "three";
 import { projects, type ProjectSlug } from "@/data/projects";
 import type { Quality } from "@/lib/quality";
+import { route } from "@/lib/route";
 import { now, stage } from "@/lib/stage";
 import { billboard, universe } from "@/lib/universe";
 import engraving from "@/shaders/engraving.frag";
@@ -32,8 +33,8 @@ import { shared } from "./uniforms";
 
 /** Seconds from the first rip to an open page. */
 const TEAR = 0.65;
-/** Leaves the opening alone before the shaders are built, in ms. */
-const PATIENCE = 2500;
+/** Seconds without scrolling or a moving cursor before a shader is built. */
+const QUIET = 1.2;
 
 const looks: Record<ProjectSlug, string> = {
   "expense-tracker": engraving,
@@ -91,23 +92,41 @@ export default function Universes({ quality }: { quality: Quality }) {
     [model]
   );
 
-  // Their shaders are long. Each is built next to the page once the scene is
-  // showing, the one the visitor is in first.
+  // Their shaders are long, and the last part of building one holds up the
+  // page. That waits for a moment in which nothing moves.
   const { gl, scene, camera: eye } = useThree();
   useEffect(() => {
     let live = true;
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    const waiting = [...model.sheets];
+    /** The one that is needed now, or else the closest once nothing moves. */
+    const pick = async () => {
+      let scroll = stage.scroll;
+      let still = now();
+      while (live) {
+        const pointed = stage.hover?.closest<HTMLAnchorElement>('a[href^="/projects/"]')?.pathname.split("/").pop();
+        const wanted = waiting.find(({ slug }) => slug === (universe.slug ?? pointed));
+        if (wanted) return wanted;
+        if (stage.scroll !== scroll) still = now();
+        scroll = stage.scroll;
+        if (now() - Math.max(still, stage.interest.at) > QUIET) {
+          return waiting.reduce((a, b) => (Math.abs(b.index - route.current) < Math.abs(a.index - route.current) ? b : a));
+        }
+        await wait(100);
+      }
+      return null;
+    };
     void (async () => {
-      const first = (sheet: (typeof model.sheets)[number]) => Number(sheet.slug !== universe.slug);
-      if (!universe.slug) await new Promise((done) => setTimeout(done, PATIENCE));
-      for (const sheet of [...model.sheets].sort((a, b) => first(a) - first(b))) {
-        if (!live) return;
+      while (waiting.length > 0) {
+        const sheet = await pick();
+        if (!sheet || !live) return;
         await gl.compileAsync(sheet.mesh, eye, scene);
+        if (live) await rehearse(gl, sheet.mesh, eye, () => live);
         if (!live) return;
-        rehearse(gl, sheet.mesh, eye);
+        waiting.splice(waiting.indexOf(sheet), 1);
         sheet.ready = true;
         model.group.add(sheet.mesh);
-        // A breath in between, so the page stays smooth.
-        await new Promise((done) => setTimeout(done, 200));
+        await wait(200);
       }
     })();
     return () => {

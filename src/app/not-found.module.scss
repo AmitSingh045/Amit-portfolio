@@ -1,0 +1,34 @@
+@use "../styles/tokens" as *;
+@use "../styles/mixins" as *;
+
+.lost {
+  @include container;
+  position: relative;
+  z-index: $z-content;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 100svh;
+  overflow: clip;
+
+  h1 {
+    @include display(120%);
+    max-width: 12ch;
+    font-size: clamp(2.75rem, 7.5vw, 7rem);
+  }
+
+  p {
+    margin-block: 1.5rem 2rem;
+    font-size: $text-18;
+  }
+}
+
+.web {
+  position: absolute;
+  z-index: -1;
+  top: -20%;
+  right: -20%;
+  width: min(90vw, 60rem);
+  opacity: 0.6;
+}

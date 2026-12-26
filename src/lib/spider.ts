@@ -64,12 +64,14 @@ const TIBIA = 46;
 const HIP = 13;
 const BODY_HEIGHT = 17;
 const STRIDE = 20;
-const WALK_SPEED = 430;
+const WALK_SPEED = 860;
 /** How far it keeps from the cursor. */
-const DISTANCE = 90;
+const DISTANCE = 54;
 /** Farther than this, or faster than this, and it swings instead of walking. */
-const LEAP_DISTANCE = 430;
+const LEAP_DISTANCE = 340;
 const LEAP_SPEED = 1500;
+/** The longest step in time. Slower frames are made of several. */
+const STEP = 1 / 60;
 /** The part of a scroll that carries the spider with the page. */
 const CARRY = 0.3;
 
@@ -167,17 +169,24 @@ export class Spider {
     to[1] = clamp(y, -world.height / 2 + 40, world.height / 2 - 60);
     const distance = Math.hypot(to[0] - from[0], to[1] - from[1]);
     this.leap.t = 0;
-    this.leap.duration = clamp(distance / 1250, 0.34, 0.72);
+    this.leap.duration = clamp(distance / 1700, 0.26, 0.56);
     this.anchor[0] = (from[0] + to[0] * 2) / 3;
     this.anchor[1] = Math.max(from[1], to[1]) + 150 + distance * 0.35;
     this.setMode("leap");
   }
 
+  /** Moves it on. It is as fast on a slow machine as on a quick one. */
   update(delta: number, world: World) {
-    const dt = Math.min(delta, 1 / 30);
+    const time = Math.min(delta, 0.12);
+    const steps = Math.max(1, Math.ceil(time / STEP - 0.01));
+    const part = { ...world, scrolled: world.scrolled / steps };
+    this.landed = false;
+    for (let i = 0; i < steps; i++) this.advance(time / steps, delta / steps, part);
+  }
+
+  private advance(dt: number, delta: number, world: World) {
     this.time += dt;
     this.sinceMode += dt;
-    this.landed = false;
     this.scrollSpeed += (world.scrolled / Math.max(delta, 1 / 240) - this.scrollSpeed) * ease(9, dt);
 
     if (this.mode === "walk") this.walk(dt, world);
@@ -255,7 +264,7 @@ export class Spider {
 
     for (const leg of this.legs) this.pose(leg, world.size, ease(11, dt));
 
-    if (this.held || this.sinceMode < 0.7 || Math.abs(this.scrollSpeed) > 700) return;
+    if (this.held || this.sinceMode < 0.25 || Math.abs(this.scrollSpeed) > 1200) return;
     if (this.interested(world) && world.pointer.active) {
       this.near = false;
       const [x, y] = this.stand(world);
@@ -329,8 +338,8 @@ export class Spider {
       return;
     }
 
-    const speed = distance < 5 ? 0 : Math.min(distance * 5, WALK_SPEED * size);
-    const agile = ease(9, dt);
+    const speed = distance < 5 ? 0 : Math.min(distance * 9, WALK_SPEED * size);
+    const agile = ease(14, dt);
     this.velocity[0] += ((dx / (distance || 1)) * speed - this.velocity[0]) * agile;
     this.velocity[1] += ((dy / (distance || 1)) * speed - this.velocity[1]) * agile;
 
@@ -338,7 +347,7 @@ export class Spider {
     const facing =
       distance > 34 ? Math.atan2(dy, dx) : Math.atan2(faceY - this.position[1], faceX - this.position[0]);
     const turn = turnTo(this.heading, facing);
-    this.heading += clamp(turn * ease(11, dt), -6 * dt, 6 * dt);
+    this.heading += clamp(turn * ease(16, dt), -12 * dt, 12 * dt);
     const slow = 0.35 + 0.65 * Math.max(0, Math.cos(turn));
 
     // It never runs away from its own feet: a leg at full stretch holds it.
@@ -393,7 +402,7 @@ export class Spider {
       const off = Math.hypot(x - leg.foot[0], y - leg.foot[1]) / size;
       if (leg.step >= 1 && leg !== this.raised) strain[leg.group] = Math.max(strain[leg.group], off);
     }
-    const duration = clamp(0.18 - moving / 4000, 0.07, 0.18);
+    const duration = clamp(0.18 - moving / 4000, 0.05, 0.18);
     // A raised leg comes down before the other group may lift.
     const first = this.raised ? this.raised.group : strain[0] >= strain[1] ? 0 : 1;
     if (!lifted[0] && !lifted[1] && Math.max(strain[0], strain[1]) > (moving > 30 ? STRIDE : 9)) {

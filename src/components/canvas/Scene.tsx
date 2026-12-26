@@ -55,12 +55,11 @@ function Warm({ onBuilt, onReady }: { onBuilt: () => void; onReady: () => void }
   });
   useEffect(() => {
     let live = true;
-    void gl.compileAsync(scene, camera).then(() => {
-      if (!live) return;
-      // Drivers put the last touches to a shader when it is first drawn.
-      rehearse(gl, scene, camera);
-      onBuilt();
-    });
+    void (async () => {
+      await gl.compileAsync(scene, camera);
+      if (live) await rehearse(gl, scene, camera, () => live);
+      if (live) onBuilt();
+    })();
     return () => {
       live = false;
     };

@@ -172,7 +172,10 @@ export default function SpiderActor() {
     uniforms.uHeight.value = rise;
     uniforms.uGlow.value = 0.35 + 0.65 * creature.shutter;
     uniforms.uShutter.value = creature.shutter;
-    uniforms.uLit.value = opening.running ? 1 - opening.closed.value * (1 - opening.lit.value * 0.6) : 1;
+    // Over the busy city of the hero, and in the dark of About, it needs more light.
+    const early = about ? MathUtils.smoothstep(about.bottom, height * 0.2, height * 0.8) : 0;
+    uniforms.uBright.value = 1 + 0.75 * early;
+    uniforms.uLit.value = opening.running ? 1 - opening.closed.value * (1 - opening.lit.value * 0.6) : 1 + 0.9 * early;
 
     // Tells the rest of the scene where its light is.
     const unit = model.root.getWorldScale(tools.scale).x;

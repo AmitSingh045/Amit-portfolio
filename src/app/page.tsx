@@ -1,4 +1,4 @@
-import { profile } from "@/data/profile";
+import { about, profile } from "@/data/profile";
 import { focusSkill, skillGroups } from "@/data/skills";
 import { siteUrl } from "@/lib/site";
 import Homecoming from "@/components/project/Homecoming";
@@ -20,6 +20,7 @@ const person = {
   jobTitle: profile.role,
   description: profile.status,
   url: siteUrl,
+  image: `${siteUrl}/images/${about.portrait.file}`,
   email: `mailto:${profile.email}`,
   affiliation: { "@type": "CollegeOrUniversity", name: profile.study.university },
   homeLocation: { "@type": "Place", name: profile.home },
